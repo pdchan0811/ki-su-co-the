@@ -3,7 +3,7 @@
    - GEMINI_API_KEY  (khuyên dùng, lấy miễn phí ở aistudio.google.com)
    - hoặc ANTHROPIC_API_KEY (Claude, trả phí)
    Có thể đổi mô hình bằng GEMINI_MODEL / ANTHROPIC_MODEL. */
-const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GEMINI_MODELS = (process.env.GEMINI_MODEL || "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3-flash,gemini-2.5-flash").split(",").map(s => s.trim()).filter(Boolean);
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
 const hits = new Map(); /* giới hạn đơn giản: 30 lượt/phút mỗi máy */
 
@@ -18,17 +18,17 @@ async function gemini(messages, images){
   const last = contents[contents.length - 1];
   if (images.length) last.parts = [...images.map(d => ({ inline_data: { mime_type: "image/jpeg", data: d } })), ...last.parts];
   const key = (process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
-  const base = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-  const body = JSON.stringify({ contents, generationConfig: { temperature: 0.4, maxOutputTokens: 1024 } });
-  const tries = [
-    () => fetch(base, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body }),
-    () => fetch(base + "?key=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body }),
-    () => fetch(base, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key }, body })
-  ];
-  let r;
-  for (const t of tries) { r = await t(); if (r.status !== 400 && r.status !== 401 && r.status !== 403) break; }
-  if (r.status === 429) return { status: 429 };
-  const j = await r.json();
+  const body = JSON.stringify({ contents, generationConfig: { temperature: 0.4, maxOutputTokens: 4096 } });
+  let r, j;
+  for (const model of GEMINI_MODELS) {
+    const base = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    r = await fetch(base, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body });
+    if (r.status === 429) return { status: 429 };
+    j = await r.json();
+    if (r.ok) break;
+    const msg = String(j?.error?.message || "");
+    if (!(r.status === 404 || /no longer available|not found|not supported/i.test(msg))) break;
+  }
   if (!r.ok) return { status: 502, error: j?.error?.message || "Gemini error" };
   const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
   return { status: 200, text };
