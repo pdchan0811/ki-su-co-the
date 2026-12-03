@@ -1,0 +1,62 @@
+HƯỚNG DẪN ĐƯA APP "KĨ SƯ CƠ THỂ" LÊN NETLIFY (có chatbot + AI kiểm định)
+
+A. LẤY KHÓA AI GEMINI (miễn phí)
+1. Vào aistudio.google.com, đăng nhập Gmail.
+2. Bấm "Get API key" > "Create API key" > chọn/tạo một project.
+3. Bấm Copy. Khóa có dạng AIza.... Không gửi khóa cho ai, không dán vào file app.
+
+B. ĐƯA MÃ LÊN GITHUB
+1. Vào github.com > Sign up (tạo tài khoản bằng Gmail), xác nhận email.
+2. Bấm dấu + góc trên phải > New repository.
+   Repository name: ki-su-co-the. Chọn Private. Bấm Create repository.
+3. Trong trang mới, bấm dòng chữ "uploading an existing file".
+4. Giải nén file zip. Mở thư mục ki-su-co-the-netlify, bấm Ctrl+A chọn TẤT CẢ bên trong
+   (index.html, netlify.toml, sw.js, các thư mục video, mau, netlify...), kéo thả vào trang GitHub.
+   Lưu ý: kéo NỘI DUNG bên trong, không kéo cả thư mục ngoài cùng.
+5. Chờ thanh tải chạy xong (khoảng 100 MB), bấm "Commit changes".
+6. Kiểm tra: trang repository phải thấy index.html và netlify.toml nằm ngay ở ngoài cùng.
+
+C. TẠO TRANG TRÊN NETLIFY
+1. Vào app.netlify.com > Sign up > chọn "GitHub" để đăng nhập bằng tài khoản GitHub vừa tạo.
+2. Bấm "Add new project" (hoặc "Add new site") > "Import an existing project" > GitHub.
+3. Cho phép Netlify đọc GitHub (Authorize / Install), chọn repository ki-su-co-the.
+4. Màn hình cài đặt: Build command để TRỐNG, Publish directory để dấu chấm (.)
+   Functions directory: netlify/functions (thường tự điền). Bấm Deploy.
+5. Chờ 1–2 phút đến khi báo "Published". Netlify cho một địa chỉ dạng ten-ngau-nhien.netlify.app.
+6. Đổi tên cho dễ nhớ: Project configuration > Change project name > ví dụ ki-su-co-the-thth.
+
+D. DÁN KHÓA AI VÀO NETLIFY
+1. Trong project: Project configuration (Site configuration) > Environment variables > Add a variable.
+2. Key: GEMINI_API_KEY   Value: dán khóa AIza... vừa copy. Scopes: để mặc định (All). Bấm Create/Save.
+3. Vào tab Deploys > Trigger deploy > Deploy project (Deploy site). Chờ báo Published.
+   (Bắt buộc deploy lại thì hàm AI mới đọc được khóa.)
+
+E. KIỂM TRA
+1. Mở https://TEN-TRANG.netlify.app/api/ai  → phải thấy {"ok":true,"images":true,"provider":"gemini"}.
+   Nếu thấy "ok":false: khóa chưa đặt đúng hoặc chưa deploy lại (làm lại bước D).
+2. Mở https://TEN-TRANG.netlify.app → bấm nút Giáo viên:
+   AI kiểm định ảnh: Sẵn sàng · Chatbot Siêu nhân: Sẵn sàng.
+3. Thử hỏi chatbot 1 câu, thử chụp ảnh 1 công trình cho AI chấm.
+4. Tạo QR từ địa chỉ trang này để thay mã QR "Quét để dùng thử app" trên poster.
+
+F. CHUẨN BỊ CHO TRƯỜNG HỢP MẤT MẠNG (làm trên TỪNG máy học sinh)
+1. Khi có Wi-Fi, mở trang app, để yên khoảng 2–3 phút cho máy tải đủ video và hình (~100 MB).
+2. Bấm Giáo viên, xem dòng "Dùng khi không có mạng": phải báo "Sẵn sàng (đã tải đủ)".
+   Nếu chưa, tải lại trang và chờ thêm.
+3. iPad: bấm nút Chia sẻ > "Thêm vào MH chính" để mở như một app.
+Khi mất mạng app vẫn dùng được: video hướng dẫn, các bước, câu hỏi nhanh, chatbot trả lời ngắn
+(vật liệu, các bước, lỗi hay gặp), đọc to bằng giọng của máy, thầy cô chấm (app tự chuyển sang).
+Cần mạng: AI chấm ảnh, chatbot trả lời tự do, micro trên Chrome.
+
+G. MICRO (NÚT GIỌNG NÓI)
+- Lần đầu bấm micro, trình duyệt hỏi quyền: chọn "Cho phép / Allow".
+- Đã lỡ chặn: Chrome bấm ổ khóa cạnh địa chỉ > Micro > Cho phép. iPad: Cài đặt > Safari > Micrô > Cho phép.
+- iPad cần bật Đọc chính tả: Cài đặt > Cài đặt chung > Bàn phím > Bật Đọc chính tả.
+- Máy đọc to tiếng Việt: iPad Cài đặt > Trợ năng > Nội dung được đọc > Giọng nói > Tiếng Việt (tải giọng).
+- Nếu micro trong trang vẫn không chạy: bấm vào ô hỏi rồi bấm micro trên bàn phím.
+
+H. LƯU Ý
+- Bản miễn phí của Gemini giới hạn số lượt mỗi phút; 6 đội dùng cùng lúc vẫn đủ. Báo "AI đang bận" thì chờ 1 phút.
+- Ảnh gửi AI nên chụp công trình, tránh chụp mặt học sinh.
+- Muốn dùng Claude thay Gemini: thêm biến ANTHROPIC_API_KEY (và xóa GEMINI_API_KEY), deploy lại.
+- Sửa app sau này: thay file trên GitHub (Add file > Upload files), Netlify tự cập nhật sau 1–2 phút.

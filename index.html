@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kĩ Sư Cơ Thể</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+:root{
+  /* Bố cục: thanh trên cố định; mỗi màn là một khung lớn kiểu sticker viền đậm; khung chat nổi ở góc phải.
+     Màu theo cơ quan: cam = tiêu hóa, đỏ hồng = tuần hoàn, tím = thần kinh. */
+  --sky:#e8f5ff; --navy:#1d2a5b; --soft:#56628f; --paper:#ffffff; --sun:#ffc93c;
+  --th:#ff8a3d; --tt:#ef4565; --tk:#7b61ff;
+  --ok:#22b07d; --no:#ef5a4c; --unk:#c9b45a; --line:#d5def0;
+  --f-display:"Baloo 2","Nunito",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--sky)}
+html,body{margin:0;color:var(--navy);font:17px/1.5 var(--f-body)}
+body{background:transparent;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(232,245,255,var(--veil,.84)),rgba(232,245,255,var(--veil,.84))),url(nen/nen-giao-dien.jpg) center/cover no-repeat;}
+body.menu-mode{--veil:.5}
+.menu>div:first-child{background:rgba(255,255,255,.82);border:4px solid var(--navy);border-radius:28px;padding:24px;box-shadow:0 7px 0 var(--navy)}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1;text-wrap:balance}
+p{margin:0}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,label:focus-within{outline:4px solid var(--sun);outline-offset:3px}
+img{max-width:100%}
+
+.hud{position:sticky;top:0;z-index:20;background:rgba(232,245,255,.92);backdrop-filter:blur(6px);border-bottom:3px solid var(--navy)}
+.hud .in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;background:none;border:0;padding:0;text-align:left}
+.brand .slot{width:44px;height:44px}
+.brand b{font:800 1.5rem var(--f-display)}
+.brand small{display:block;font-weight:800;color:var(--soft);font-size:.78rem;line-height:1}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{font:800 1rem var(--f-body);border:3px solid var(--navy);border-radius:999px;padding:10px 22px;background:var(--sun);color:var(--navy);box-shadow:0 4px 0 var(--navy);transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--navy)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.btn.white{background:#fff}.btn.green{background:var(--ok);color:#fff}.btn.navy{background:var(--navy);color:var(--sun)}
+.btn.big{font-size:1.25rem;padding:14px 34px}
+.btn.sm{font-size:.88rem;padding:6px 14px;box-shadow:0 3px 0 var(--navy)}
+.btn[disabled]{opacity:.4;cursor:not-allowed;transform:none;box-shadow:0 4px 0 var(--navy)}
+.btn.on{background:var(--navy);color:var(--sun)}
+
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 120px;display:grid;gap:22px}
+.frame{background:var(--paper);border:4px solid var(--navy);border-radius:26px;box-shadow:0 7px 0 var(--navy);padding:22px}
+.chip{display:inline-flex;align-items:center;gap:6px;font:900 .74rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:999px;background:var(--navy);color:var(--sun);white-space:nowrap}
+.chip.pa1{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.chip.pa2{background:var(--navy);color:var(--sun)}
+.chip.ok{background:var(--ok);color:#fff}.chip.fix{background:var(--no);color:#fff}.chip.new{background:#dfe6f5;color:var(--soft)}
+.muted{color:var(--soft)}
+.slot{position:relative;display:grid;place-items:center}
+.slot>img.asset{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain}
+.slot.has-asset>.ph{display:none}
+.ph{width:100%;height:100%;display:grid;place-items:center}
+
+/* MENU */
+.menu{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;min-height:72vh}
+@media (max-width:860px){.menu{grid-template-columns:1fr}}
+.menu h1{font-size:clamp(2.2rem,4.6vw,3.6rem);font-weight:800}
+.menu h1 span{color:var(--tt)}
+.menu .lead{font-size:1.15rem;font-weight:700;color:var(--soft);max-width:46ch;margin:10px 0 22px}
+.menu .hero{aspect-ratio:1/1;max-width:440px;width:100%;justify-self:center}
+.pa-legend{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;max-width:560px}
+.pa-legend div{border:3px solid var(--navy);border-radius:18px;padding:12px;background:#fff;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}
+.pa-legend .slot{width:44px;height:44px}
+.pa-legend b{font-family:var(--f-display);font-size:1.05rem;display:block}
+.pa-legend small{font-weight:700;color:var(--soft);line-height:1.3;display:block}
+
+/* MAP */
+.stage{position:relative;border:4px solid var(--navy);border-radius:28px;overflow:hidden;box-shadow:0 7px 0 var(--navy);aspect-ratio:16/7;background:linear-gradient(#bfe3ff,#e9f6ff 70%,#cfeedd 70%)}
+.stage>.bgslot{position:absolute;inset:0}
+.stage>.bgslot img.asset{object-fit:cover}
+.blds{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding:0 3% 1.5%}
+.bld{background:none;border:0;padding:0;display:grid;justify-items:center;gap:6px}
+.bld .slot{width:min(330px,96%);aspect-ratio:1/1}
+.bld .name{font:800 clamp(.8rem,1.5vw,1.05rem) var(--f-display);background:#fff;border:3px solid var(--navy);border-radius:999px;padding:2px 14px;white-space:nowrap}
+.bld .slot{transition:filter .5s,transform .2s}
+.bld[data-lvl="0"] .slot:not(.has-asset){filter:grayscale(.7) brightness(.8)}
+.bld .slot::before{content:"";position:absolute;inset:4%;border-radius:50%;z-index:0;opacity:0;transition:opacity .6s;background:radial-gradient(circle,rgba(255,214,90,.75),rgba(255,214,90,0) 68%)}
+.bld[data-lvl="1"] .slot::before{opacity:.55}
+.bld[data-lvl="2"] .slot::before{opacity:1}
+.bld:hover .slot{transform:translateY(-6px)}
+.mapbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.progress{flex:1;min-width:200px;height:22px;border:3px solid var(--navy);border-radius:999px;background:#fff;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--sun));transition:width .8s}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:860px){.groups{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.groups{grid-template-columns:1fr}}
+.gcard{text-align:left;background:#fff;border:3px solid var(--navy);border-radius:20px;padding:14px;display:grid;gap:8px;box-shadow:0 4px 0 var(--navy);border-top:10px solid var(--c)}
+.gcard:hover{transform:translateY(-2px)}
+.gcard .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.gcard b{font:800 1.35rem var(--f-display)}
+.bar{height:10px;border-radius:99px;background:#eef2fb;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+
+/* STATION */
+.st-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.st-head h2{font-size:clamp(1.6rem,3.6vw,2.4rem)}
+.st-head .dot{width:20px;height:20px;border-radius:6px;background:var(--c);border:3px solid var(--navy)}
+.edp{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:relative}
+.edp button{border:3px solid var(--navy);background:#fff;border-radius:18px;padding:8px 6px 10px;display:grid;justify-items:center;gap:4px;font:800 .92rem var(--f-body)}
+.edp button .slot{width:46px;height:46px}
+.edp button .ph{border-radius:50%;background:#e6ecf8;font:800 1.3rem var(--f-display)}
+.edp button[aria-current="step"]{background:var(--sun);box-shadow:0 4px 0 var(--navy)}
+.edp button.done .ph{background:var(--ok);color:#fff}
+@media (max-width:640px){.edp button span.lbl{font-size:.72rem}.edp button .slot{width:34px;height:34px}}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:22px;align-items:start}
+@media (max-width:860px){.panel{grid-template-columns:1fr}.panel .side{display:none}}
+.side .slot{width:100%;aspect-ratio:3/4}
+.side .say{margin-top:-6px;background:#fff;border:3px solid var(--navy);border-radius:18px;padding:10px 12px;font-weight:800;font-size:.95rem}
+.sec{display:grid;gap:12px}
+.sec h3{font-size:1.45rem}
+.story{background:#fff4e6;border:3px dashed var(--th);border-radius:18px;padding:14px 16px;font-weight:700}
+.crit{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.crit li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fbfdff}
+.cid{font:800 1.05rem var(--f-display);min-width:2.2ch}
+.tag{font:900 .7rem var(--f-body);letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.tag.ai{background:#e3e8ff;color:#3443a0}.tag.t{background:#fff0d1;color:#8a5a00}
+.mats{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.mats li{background:#fff;border:2px solid var(--navy);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.92rem}
+.howto{margin:0;padding-left:0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.howto li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-weight:700}
+.howto li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 1.05rem var(--f-display);border:3px solid var(--navy)}
+.steps2{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.scard{display:grid;grid-template-columns:44px auto 1fr auto;gap:12px;align-items:center;border:3px solid var(--navy);border-radius:18px;padding:10px 12px;background:#fff}
+.snum{width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 1.3rem var(--f-display);border:3px solid var(--navy)}
+.simg{width:0;height:0;overflow:hidden}.simg.has-asset{width:128px;height:96px}.simg img.asset{object-fit:cover;border-radius:12px}
+.stext{font-weight:800;font-size:1.05rem}
+.scard.reading{background:#fff8dc}
+@media (max-width:560px){.scard{grid-template-columns:44px 1fr}.scard .simg,.scard .btn{grid-column:2}}
+.video{border:3px solid var(--navy);border-radius:18px;overflow:hidden;background:#0f163a;aspect-ratio:16/9}
+.video video{width:100%;height:100%;display:block;background:#000}
+.video .ph{display:grid;place-items:center;height:100%;color:#c8d1f5;font-weight:800;text-align:center;padding:20px}
+.tri{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fbfdff}
+.tri .opts{display:flex;gap:6px}
+.tri .opts button{border:3px solid var(--navy);background:#fff;border-radius:12px;padding:6px 12px;font-weight:900;font-size:.9rem}
+.tri .opts button.y[aria-pressed="true"]{background:var(--ok);color:#fff}
+.tri .opts button.n[aria-pressed="true"]{background:var(--no);color:#fff}
+@media (max-width:560px){.tri{grid-template-columns:auto 1fr}.tri .opts{grid-column:1/-1}}
+.photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.photo img{width:200px;height:150px;object-fit:cover;border-radius:16px;border:3px solid var(--navy)}
+label.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.result{border:4px solid var(--navy);border-radius:22px;padding:16px;display:grid;gap:10px;background:#fff}
+.result.pass{border-color:var(--ok);box-shadow:0 6px 0 var(--ok)}
+.result.fail{border-color:var(--no);box-shadow:0 6px 0 var(--no)}
+.scoreline{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.scoreline .big{font:800 2.2rem var(--f-display);font-variant-numeric:tabular-nums}
+.rline{display:grid;grid-template-columns:32px auto 1fr;gap:10px;align-items:start}
+.mark{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;border:2px solid var(--navy)}
+.mark.dat{background:var(--ok)}.mark.chua_dat{background:var(--no)}.mark.khong_ro{background:var(--unk)}
+.note{color:var(--soft);font-size:.92rem;font-weight:700}
+.speech{background:#f2f6ff;border-radius:14px;padding:10px 14px;font-weight:700}
+.speech b{color:var(--tt)}
+.badge{display:flex;gap:12px;align-items:center}
+.badge .slot{width:72px;height:72px}
+.loading{display:flex;gap:12px;align-items:center;font-weight:800;color:var(--soft)}
+.spin{width:26px;height:26px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--tt);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:#ffe9e6;border:3px solid var(--no);border-radius:14px;padding:10px 14px;font-weight:700}
+.nextrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:2px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+td.n{font:800 1.15rem var(--f-display);font-variant-numeric:tabular-nums}
+td img{width:70px;height:52px;object-fit:cover;border-radius:8px;border:2px solid var(--navy)}
+.noimg{width:70px;height:52px;border-radius:8px;background:#eef2fb;display:grid;place-items:center;color:var(--soft);font-size:.7rem;font-weight:800}
+.mini{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;font-size:.66rem;font-weight:900;color:#fff;margin:0 3px 3px 0}
+.mini.dat{background:var(--ok)}.mini.chua_dat{background:var(--no)}.mini.khong_ro{background:var(--unk)}
+.tablewrap{overflow-x:auto}
+.improve{font-weight:900;color:var(--ok)}
+
+/* COMPARE */
+.cmp{display:grid;gap:18px}
+.cmprow{border:4px solid var(--navy);border-radius:24px;background:#fff;overflow:hidden;box-shadow:0 6px 0 var(--navy)}
+.cmprow header{background:var(--c);color:#fff;padding:10px 18px;font:800 1.35rem var(--f-display)}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media (max-width:640px){.cmpgrid{grid-template-columns:1fr}}
+.cmpcell{padding:16px 18px;display:grid;gap:8px}
+.cmpcell+.cmpcell{border-left:3px dashed var(--line)}
+.cmpcell .big{font:800 2rem var(--f-display)}
+.qs{background:#fff;border:3px dashed var(--navy);border-radius:20px;padding:16px 20px}
+.qs ol{margin:8px 0 0;padding-left:22px;font-weight:700;display:grid;gap:6px}
+
+/* CHAT */
+.fab{position:fixed;right:20px;bottom:20px;z-index:40;display:flex;align-items:center;gap:10px;border:4px solid var(--navy);border-radius:999px;background:var(--tt);color:#fff;font:800 1.1rem var(--f-display);padding:6px 20px 6px 6px;box-shadow:0 5px 0 var(--navy)}
+.fab .slot{width:52px;height:52px;border-radius:50%;background:#fff;overflow:hidden;border:3px solid var(--navy)}
+.chat{position:fixed;right:20px;bottom:20px;z-index:41;width:min(420px,calc(100vw - 40px));height:min(640px,calc(100vh - 100px));background:#fff;border:4px solid var(--navy);border-radius:26px;box-shadow:0 8px 0 var(--navy);display:grid;grid-template-rows:auto 1fr auto auto;overflow:hidden}
+.chat header{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--tt);color:#fff;border-bottom:4px solid var(--navy)}
+.chat header .slot{width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid var(--navy);overflow:hidden}
+.chat header b{font:800 1.2rem var(--f-display);display:block;line-height:1}
+.chat header small{font-weight:700;opacity:.9}
+.chat header .x{margin-left:auto;background:#fff;color:var(--navy);border:3px solid var(--navy);border-radius:50%;width:38px;height:38px;font-weight:900}
+.msgs{overflow-y:auto;padding:14px;display:grid;gap:10px;align-content:start;background:#f6f9ff}
+.m{max-width:88%;padding:10px 14px;border-radius:18px;font-weight:700;line-height:1.45;white-space:pre-wrap}
+.m.bot{background:#fff;border:3px solid var(--navy);border-top-left-radius:4px;justify-self:start}
+.m.me{background:var(--navy);color:#fff;border-top-right-radius:4px;justify-self:end}
+.m.typing{color:var(--soft)}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:2px solid var(--line)}
+.quick button{flex:none;border:2px solid var(--navy);background:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.85rem}
+.compose{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:10px 12px;border-top:2px solid var(--line)}
+.compose input{border:3px solid var(--navy);border-radius:999px;padding:10px 14px;font:700 1rem var(--f-body);min-width:0}
+.mic{width:48px;height:48px;border-radius:50%;border:3px solid var(--navy);background:var(--sun);display:grid;place-items:center}
+.mic.live{background:var(--no);color:#fff;animation:pulse 1s ease-in-out infinite}
+.send{width:48px;height:48px;border-radius:50%;border:3px solid var(--navy);background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:900}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.hintbar{font-size:.8rem;font-weight:800;color:var(--soft);padding:0 14px 8px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,22,58,.55);display:grid;place-items:center;padding:20px}
+.modal .frame.wide{width:min(900px,100%)}
+.modal .frame{width:min(560px,100%);display:grid;gap:14px;max-height:90vh;overflow:auto}
+.modal video{width:100%;border-radius:16px;background:#000}
+.statrow{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding:6px 0;font-weight:700}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff8dc;border:3px dashed var(--unk);border-radius:16px;padding:10px 14px;font-weight:700}
+
+/* tài sản thật */
+.stage>.bgslot.lit{transition:opacity 1s}
+.virus{position:absolute;top:4%;right:3%;width:15%;aspect-ratio:1/1;z-index:2}
+@media (prefers-reduced-motion:no-preference){.virus{animation:float 3s ease-in-out infinite}}
+@keyframes float{50%{transform:translateY(-10px)}}
+.bld .name{font-size:.8rem;margin-top:-18px;position:relative;z-index:2}
+.bld[data-lvl="0"] .slot.has-asset{filter:none}
+.edp button .slot.has-asset{width:100%;height:104px}
+.edp button:has(.slot.has-asset) .lbl{display:none}
+.edp button:has(.slot.has-asset){padding:6px 4px}
+.side .banner-img{width:100%;aspect-ratio:16/9;margin-bottom:6px}
+.side .banner-img img.asset{object-fit:contain}
+.fab:has(.bigbtn.has-asset){background:none;border:0;box-shadow:none;padding:0}
+.fab .bigbtn{display:none;background:none!important;border:0!important;border-radius:0!important;transition:transform .15s}
+.fab:has(.bigbtn.has-asset) .bigbtn{display:block;width:118px;height:118px}
+.fab:has(.bigbtn.has-asset) .pillbtn{display:none}
+.fab .pillbtn{display:flex;align-items:center;gap:10px}
+.fab:hover .bigbtn{transform:scale(1.05)}
+.menu .hero.logo{aspect-ratio:1/1}
+.menu .hero>.slot{width:100%;height:100%}
+.credit{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.credit .slot{width:54px;height:54px}
+.credit b{font-size:.95rem}
+.cert{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/2;background:#fff8e6;border:3px solid var(--navy)}
+.cert>.slot{position:absolute;inset:0}
+.cert>.slot img.asset{object-fit:cover}
+.cert .txt{position:absolute;inset:39% 16% 27%;z-index:2;display:grid;place-items:center;align-content:center;text-align:center;gap:4px}
+.cert .txt .t1{font:800 clamp(1rem,3vw,1.6rem) var(--f-display);color:var(--tt)}
+.cert .txt .t2{font:800 clamp(1.3rem,4vw,2.4rem) var(--f-display);line-height:1}
+.cert .txt .t3{font-weight:800;font-size:clamp(.8rem,2vw,1rem)}
+.cert .txt .slot{width:clamp(50px,12vw,90px);height:clamp(50px,12vw,90px)}
+.revive{display:grid;justify-items:center;text-align:center;gap:10px}
+.revive .slot{width:200px;height:180px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hud"><div class="in">
+  <button class="brand" data-act="go" data-view="menu" aria-label="Về màn hình chính">
+    <span class="slot" data-asset="logo/logo-app.png"><span class="ph"><svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#ef4565" stroke="#1d2a5b" stroke-width="3.5"/><path d="M20 29 C10 22 11 13 16.5 13 C18.5 13 20 15 20 15 C20 15 21.5 13 23.5 13 C29 13 30 22 20 29Z" fill="#fff"/></svg></span></span>
+    <span><b>Kĩ Sư Cơ Thể</b><small>Trạm kiểm định công trình · TNXH 3</small></span>
+  </button>
+  <nav class="nav">
+    <button class="btn sm white" data-act="go" data-view="map">Thành phố</button>
+    <button class="btn sm white" data-act="go" data-view="compare">So sánh phương án</button>
+    <button class="btn sm white" data-act="music" id="musicBtn">Nhạc: Bật</button>
+    <button class="btn sm white" data-act="teacher">Giáo viên</button>
+  </nav>
+</div></div>
+
+<main class="wrap" id="view"></main>
+
+<button class="fab" id="fab" data-act="chat-open" hidden aria-label="Hỏi Siêu nhân">
+  <span class="slot bigbtn" data-asset="khung/nut-hoi-sieu-nhan.png"></span>
+  <span class="pillbtn"><span class="slot" data-asset="nhan-vat/sieu-nhan-chao.png"></span>Hỏi Siêu nhân</span>
+</button>
+<section class="chat" id="chat" hidden aria-label="Hỏi Siêu nhân Sức Khỏe">
+  <header>
+    <span class="slot" data-asset="nhan-vat/sieu-nhan-chao.png"></span>
+    <span><b>Siêu nhân Sức Khỏe</b><small id="chatSub">Trợ lí quy trình</small></span>
+    <button class="x" data-act="chat-close" aria-label="Đóng">✕</button>
+  </header>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div>
+    <div class="quick" id="quick"></div>
+  </div>
+  <div>
+    <form class="compose" id="compose">
+      <button type="button" class="mic" id="mic" aria-label="Nói câu hỏi">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <input id="ask" autocomplete="off" placeholder="Em muốn hỏi gì?">
+      <button class="send" aria-label="Gửi">➜</button>
+    </form>
+    <p class="hintbar" id="micHint" hidden>Bấm vào ô hỏi, rồi bấm nút micro trên bàn phím để nói.</p>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden></div>
+
+<script>
+/* ================= DỮ LIỆU BÀI HỌC ================= */
+const PA = {
+  1:{name:"Cơ bản", short:"Cơ bản", icon:"phuong-an/icon-cau-tao.png", desc:"Làm mô hình theo video, phiếu hướng dẫn"},
+  2:{name:"Nâng cấp", short:"Nâng cấp", icon:"phuong-an/icon-van-hanh.png", desc:"Gắn thêm đèn, bo mạch để thấy cơ quan hoạt động"}
+};
+const ORG = {
+  tieuhoa:{name:"Nhà máy Tiêu hóa", short:"Tiêu hóa", coquan:"cơ quan tiêu hóa", hex:"#ff8a3d", groups:[1,2],
+    problem:"Tiến sĩ Virus X làm thức ăn bị kẹt trên dây chuyền. Các kĩ sư nhí cần dựng lại Nhà máy Tiêu hóa để thức ăn đi đúng đường.",
+    A:[{id:"A1",text:"Có đủ bộ phận chính: miệng, thực quản, dạ dày, ruột non, ruột già, hậu môn."},
+       {id:"A2",text:"Các bộ phận đặt đúng vị trí, đúng thứ tự đường đi của thức ăn."},
+       {id:"A3",text:"Thẻ tên được gắn đúng bộ phận."}],
+    pa:{
+      1:{name:"Ống nhựa", desc:"Làm đường đi của thức ăn bằng ống nhựa", mats:["Tấm bìa formex hoặc carton khổ A3","Giấy bìa A4 in các bộ phận cơ quan tiêu hóa","Mút xốp (dán nổi)","Băng keo hai mặt","Ống silicon","Kéo","Sticker, tiêu đề, ảnh minh họa thức ăn"],
+         steps:["Cắt các bộ phận cơ quan tiêu hóa, dán lên tấm bìa đúng vị trí (dùng mút xốp để dán nổi).","Gắn ống silicon theo chiều tiêu hóa: miệng → thực quản → dạ dày → ruột non → ruột già → hậu môn. Kiểm tra ống ôm sát đúng đường đi.","Dán ảnh minh họa quá trình thức ăn được tiêu hóa trong cơ thể.","Dán tiêu đề, sticker và hoàn thiện mô hình."],
+         T:[{id:"T1",text:"Ống nối liền từ miệng tới hậu môn, không bị hở."},{id:"T2",text:"Các bộ phận dán chắc, nhấc tấm bìa lên không rơi."}],
+         faq:[{q:"Ống bị hở chỗ nối?",a:"Các kĩ sư nhí thử quấn thêm một vòng băng keo quanh chỗ nối nhé. Sau đó nhấc nhẹ mô hình xem ống còn tuột không?"},
+              {q:"Quên thứ tự bộ phận?",a:"Hãy nghĩ xem miếng cơm đi đâu đầu tiên sau khi em nuốt. Đặt bộ phận đó ngay dưới miệng rồi đi tiếp từng bước nhé."},
+              {q:"Bộ phận bị rơi?",a:"Dán băng keo xốp ở cả bốn góc của bộ phận và ấn giữ 5 giây. Rồi nhấc bìa lên thử lại nhé."}]},
+      2:{name:"Mạch điện tử đơn giản", desc:"Ấn vào từng cơ quan, đèn LED sáng lên", mats:["Bảng formex in hình cơ thể, có lỗ đánh số 1, 2, 3","Hộp bo mạch (pin và nút bấm) có 2 dây điện đỏ","Dây đèn LED","Băng keo hai mặt","Miếng thiếc","Miếng xốp","Sticker miệng và các cơ quan","Kéo"],
+         steps:["Quan sát các lỗ đã đục sẵn trên mô hình, ghi nhớ số thứ tự lỗ 1, 2, 3.","Đặt hộp bo mạch ở mặt sau mô hình. Luồn 2 dây điện đỏ qua lỗ 1 và lỗ 2, luồn dây đèn LED qua lỗ 3.","Dán băng keo hai mặt giữa lỗ 1 và lỗ 2, dán miếng thiếc lên, rồi nối một đầu dây đồng vào miếng thiếc.","Dán hai miếng xốp ở hai bên miếng thiếc.","Cắt sticker miệng. Ở mặt sau, dán băng keo hai mặt, dán miếng thiếc và nối đầu dây đồng còn lại vào.","Dán sticker miệng lên hai miếng xốp, sao cho miếng thiếc mặt sau nằm đúng trên miếng thiếc ở dưới. Ấn nhẹ vào miệng, đèn sáng là đạt.","Làm tiếp các cơ quan còn lại theo đúng các bước trên.","Trang trí bảng formex bằng sticker."],
+         T:[{id:"T1",text:"Ấn vào từng cơ quan theo thứ tự từ miệng đến hậu môn thì đèn ở cơ quan đó sáng."},{id:"T2",text:"Thả tay ra thì đèn tắt, không có đèn tự sáng."}],
+         faq:[{q:"Ấn mà đèn không sáng?",a:"Xem miếng thiếc trên có nằm đúng phía trên miếng thiếc dưới không, và dây đồng có chạm chắc vào miếng thiếc không. Nếu vẫn không sáng, giơ tay gọi thầy cô kiểm tra pin, không tự mở hộp bo mạch nhé."},
+              {q:"Đèn sáng hoài không tắt?",a:"Có thể hai miếng thiếc đang chạm nhau. Em thử dán thêm một lớp xốp cho sticker cao lên một chút rồi thả tay ra xem đèn tắt chưa nhé."},
+              {q:"Dây nào luồn lỗ nào?",a:"Hai dây điện đỏ luồn qua lỗ số 1 và số 2. Dây đèn LED luồn qua lỗ số 3."}]}}},
+  tuanhoan:{name:"Tuyến Giao thông Tuần hoàn", short:"Tuần hoàn", coquan:"cơ quan tuần hoàn", hex:"#ef4565", groups:[3,4],
+    problem:"Virus X làm tắc nghẽn các tuyến đường. Máu không đi tới tay chân được. Các kĩ sư nhí cần khôi phục Tuyến Giao thông Tuần hoàn.",
+    A:[{id:"A1",text:"Có tim và các mạch máu đi khắp cơ thể."},
+       {id:"A2",text:"Tim đặt ở lồng ngực, hơi lệch về bên trái."},
+       {id:"A3",text:"Thẻ tên được gắn đúng bộ phận."}],
+    pa:{
+      1:{name:"Vật liệu len", desc:"Làm mạch máu bằng len đỏ, len xanh", video:false,
+         mats:["Bìa hình cơ thể người có hình tim","Len đỏ","Len xanh","Kéo","Keo sữa hoặc băng keo hai mặt","Thẻ tên"],
+         steps:["Dán hình tim vào lồng ngực, hơi lệch về bên trái.","Cắt len đỏ và len xanh thành các đoạn vừa đủ dài.","Dán len đỏ đi từ tim ra đầu, hai tay và hai chân. Đây là đường máu đi từ tim ra.","Dán len xanh đi từ đầu, hai tay và hai chân về lại tim. Đây là đường máu trở về tim.","Dán chắc các đầu len vào tim, không để hở.","Gắn thẻ tên cho tim và mạch máu.","Lấy tay dò lại: từ tim theo len đỏ ra tay chân, rồi theo len xanh về tim."],
+         T:[{id:"T1",text:"Len đỏ và len xanh nối liền từ tim ra tay chân rồi về lại tim, không bị đứt."},{id:"T2",text:"Len dán chắc, nhấc tấm bìa lên không bị bong."}],
+         faq:[{q:"Len bị bong?",a:"Bôi thêm keo hoặc dán thêm một miếng băng keo ở chỗ bong, ấn giữ 5 giây rồi nhấc bìa lên thử lại nhé."},
+              {q:"Len đỏ hay len xanh đi trước?",a:"Len đỏ là đường máu đi từ tim ra khắp cơ thể. Len xanh là đường máu trở về tim. Em dán len đỏ trước nhé."},
+              {q:"Tim đặt ở đâu?",a:"Tim nằm trong lồng ngực, hơi lệch về bên trái. Em đặt tay lên ngực trái của mình xem có cảm thấy tim đập không?"}]},
+      2:{name:"Ống xi lanh", desc:"Bơm nước màu qua ống, xi lanh như máu chảy", mats:["Tấm bìa formex in hình cơ thể người hoặc bìa carton cứng khổ A3","4 xi lanh nhựa đã tháo kim, kèm dây dẫn","Nước pha màu thực phẩm đỏ và xanh","Keo nến, băng dính hai mặt, kéo, dao rọc giấy (thầy cô hỗ trợ)","Bút màu đỏ, xanh","Sticker trang trí, bảng tên “CƠ QUAN TUẦN HOÀN”"],
+         steps:["Dùng bút đỏ, bút xanh vẽ các mạch máu đi từ tim ra khắp cơ thể.","Rút nước màu vào 4 ống xi lanh (2 màu đỏ, 2 màu xanh) và gắn dây dẫn vào ống.","Dán ống xi lanh vào 4 góc tấm formex, uốn dây đi khắp mô hình cơ thể và dán keo cố định.","Dán tiêu đề, sticker và hoàn thiện mô hình. Bơm thử xi lanh để thấy nước màu chảy như máu."],
+         T:[{id:"T1",text:"Bơm 10 ml ở tim thì xi lanh ở tay nhận được khoảng 10 ml, cả đường đỏ và đường xanh."},{id:"T2",text:"Ống và xi lanh kín, không rò nước, không có bọt khí."}],
+         faq:[{q:"Bị rò nước?",a:"Lau khô chỗ rò, quấn thêm băng keo thật chặt quanh chỗ nối ống với xi lanh. Rồi bơm thử lại thật nhẹ nhé."},
+              {q:"Bơm bị hẫng?",a:"Có thể trong ống có bọt khí. Nhờ thầy cô rút xi lanh ra, đẩy hết khí rồi lắp lại nhé."},
+              {q:"Đọc vạch ml thế nào?",a:"Nhìn mép cao su đen bên trong xi lanh. Mép đó nằm ngang vạch số nào thì đó là số mi-li-lít."}]}}},
+  thankinh:{name:"Trung tâm Điều khiển Thần kinh", short:"Thần kinh", coquan:"cơ quan thần kinh", hex:"#7b61ff", groups:[5,6],
+    problem:"Virus X cắt đứt liên lạc giữa trung tâm điều khiển và tay chân. Các kĩ sư nhí cần nối lại đường dây để tín hiệu về được não.",
+    A:[{id:"A1",text:"Có đủ não, tủy sống và dây thần kinh."},
+       {id:"A2",text:"Não ở trong đầu, tủy sống dọc sống lưng, dây thần kinh tỏa ra tay chân."},
+       {id:"A3",text:"Thẻ tên được gắn đúng bộ phận."}],
+    pa:{
+      1:{name:"Kẽm nhung", desc:"Làm dây thần kinh bằng kẽm nhung", mats:["Bộ KIT in: mũ não, dải đội đầu, tủy sống","Kéo, dụng cụ bấm lỗ","Kẽm nhung","Băng keo hai mặt"],
+         steps:["Cắt các bộ phận theo đường viền: mũ não, dải đội đầu, tủy sống.","Bấm lỗ dọc hai bên tủy sống.","Luồn kẽm nhung qua từng lỗ, xoắn chắc làm dây thần kinh tỏa ra. Gập đầu kẽm để không đâm tay.","Dán dải đội đầu vào mũ não ở phần “dán gấp dưới” để thành chiếc mũ.","Đội mũ não lên đầu, đeo tủy sống trước người và khám phá bộ não."],
+         T:[{id:"T1",text:"Dây thần kinh kẽm nhung nối liền từ tủy sống ra tay chân."},{id:"T2",text:"Các bộ phận gắn chắc, đeo lên người không bị rơi."}],
+         faq:[{q:"Kẽm nhung bị tuột?",a:"Quấn đầu kẽm nhung một vòng quanh tủy sống rồi dán thêm băng keo phía sau. Thử nhấc nhẹ lên xem còn tuột không nhé."},
+              {q:"Não gắn ở đâu?",a:"Não nằm trong hộp sọ. Em thử đội băng đội đầu lên và xem não đã đúng chỗ chưa nhé."},
+              {q:"Dây thần kinh ở đâu?",a:"Dây thần kinh đi từ tủy sống ra khắp cơ thể. Em thử nghĩ xem nhờ đâu mà tay chân của em cảm nhận được?"}]},
+      2:{name:"Lắp thêm đèn LED", desc:"Đèn sáng dọc dây thần kinh lên não", mats:["Bộ KIT in: mũ não, tủy sống, thẻ các bộ phận","Kéo, dụng cụ bấm lỗ","Kẽm nhung","Dây đèn LED và hộp pin có công tắc (thầy cô gắn sẵn)","Băng keo trong"],
+         steps:["Tô màu các phần của não và tủy sống.","Cắt theo đường viền từng bộ phận.","Bấm lỗ trên tủy sống để gắn dây thần kinh.","Uốn kẽm nhung, luồn vào lỗ và xoắn chắc. Gập đầu kẽm để không đâm tay.","Gắn các bộ phận vào đầu dây thần kinh.","Dán dây đèn LED dọc dây thần kinh, qua tủy sống, lên não.","Bấm lỗ, luồn kẽm nhung, uốn vòng đeo cổ.","Dán mũ não, dán dây đèn lên mặt ngoài mũ.","Nhờ thầy cô bật công tắc: đèn sáng từ bộ phận, theo dây thần kinh, qua tủy sống, lên não."],
+         T:[{id:"T1",text:"Bật công tắc thì dây đèn sáng dọc dây thần kinh lên não."},{id:"T2",text:"Dây đèn dán chắc, không tuột khi nhấc mô hình lên."}],
+         faq:[{q:"Đèn không sáng?",a:"Kiểm tra công tắc đã bật chưa. Nếu vẫn không sáng, gọi thầy cô kiểm tra pin, không tự tháo hộp pin nhé."},
+              {q:"Dây đèn bị tuột?",a:"Dán thêm băng keo trong ở những chỗ dây đèn lỏng, nhất là chỗ cong."},
+              {q:"Dây thần kinh làm gì?",a:"Dây thần kinh báo tin về não qua tủy sống. Đèn sáng dọc dây giúp em thấy đường đi của tin đó."}]}}}
+};
+const STEPS = [
+  {n:1,key:"yeucau",name:"Yêu cầu",icon:"quy-trinh/buoc-1-yeu-cau.png"},
+  {n:2,key:"chetao",name:"Chế tạo",icon:"quy-trinh/buoc-2-che-tao.png"},
+  {n:3,key:"thunghiem",name:"Thử nghiệm",icon:"quy-trinh/buoc-3-thu-nghiem.png"},
+  {n:4,key:"danhgia",name:"Đánh giá",icon:"quy-trinh/buoc-4-danh-gia.png"},
+  {n:5,key:"caitien",name:"Cải tiến",icon:"quy-trinh/buoc-5-cai-tien.png"}];
+const organOf = g => Object.keys(ORG).find(k => ORG[k].groups.includes(g));
+const paOf = g => g % 2 === 1 ? 1 : 2;
+const critOf = g => { const o=ORG[organOf(g)]; return [...o.A.map(c=>({...c,type:"ai"})), ...o.pa[paOf(g)].T.map(c=>({...c,type:"t"}))]; };
+const LABEL={dat:"Đạt",chua_dat:"Chưa đạt",khong_ro:"Chưa rõ"}, MARK={dat:"✓",chua_dat:"✗",khong_ro:"?"};
+
+/* ================= TRẠNG THÁI ================= */
+const KEY="ki-su-co-the-v2";
+function blankGroups(){ const g={}; for(let i=1;i<=6;i++) g[i]={attempts:[]}; return g; }
+function demoState(){
+  const s={demo:true,view:"menu",current:1,step:{},groups:blankGroups()};
+  s.groups[1].attempts=[
+    {n:1,thumb:null,mode:"ai",res:{A1:"dat",A2:"chua_dat",A3:"dat",T1:"dat",T2:"chua_dat"},notes:{A2:"Ruột non và ruột già đang bị đổi chỗ."},khen:"Các bộ phận rất rõ ràng, nhiều màu!",goiy:"Đổi chỗ ruột non vào giữa bụng, ruột già bao quanh. Dán lại dạ dày cho chắc."},
+    {n:2,thumb:null,mode:"ai",res:{A1:"dat",A2:"dat",A3:"dat",T1:"dat",T2:"dat"},notes:{A2:"Đường đi của thức ăn đã đúng."},khen:"Nhà máy đã chạy đúng đường!",goiy:"Có thể vẽ thêm mũi tên chỉ đường đi của thức ăn."}];
+  s.groups[2].attempts=[
+    {n:1,thumb:null,mode:"ai",res:{A1:"dat",A2:"dat",A3:"chua_dat",T1:"chua_dat",T2:"dat"},notes:{A3:"Chưa thấy thẻ tên ở ruột già."},khen:"Đèn cảm ứng sáng rất đẹp!",goiy:"Kiểm tra điểm cảm ứng ở dạ dày, đèn đang sáng trước thực quản."}];
+  s.groups[3].attempts=[
+    {n:1,thumb:null,mode:"ai",res:{A1:"dat",A2:"dat",A3:"dat",T1:"dat",T2:"dat"},notes:{},khen:"Tim đặt rất đúng chỗ!",goiy:"Thêm mũi tên ở chân để thấy rõ chiều máu chảy."}];
+  return s;
+}
+let state; try{ state=JSON.parse(localStorage.getItem(KEY))||demoState(); }catch(e){ state=demoState(); }
+if(!state.step) state.step={};
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+const drafts={}; const draft = g => drafts[g] || (drafts[g]={blob:null,url:null,thumb:null,test:{},teacher:{},result:null,loading:false,error:null});
+const chats={};
+let sample=null, aiImages=false, tts=null, dict=null, teacherMode=false, speakOn=true;
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const score=a=>Object.values(a.res).filter(v=>v==="dat").length;
+const passed=a=>!!a&&score(a)===5;
+const last=g=>state.groups[g].attempts.at(-1);
+
+/* ================= TÀI SẢN (tự thay khi có file) ================= */
+function slot(path, ph, cls=""){
+  return `<span class="slot ${cls}" data-asset="${path}">${ph?`<span class="ph">${ph}</span>`:""}</span>`;
+}
+function hydrate(root=document){
+  root.querySelectorAll("[data-asset]").forEach(el=>{
+    if(el.dataset.h) return; el.dataset.h="1";
+    const img=new Image(); img.className="asset"; img.alt="";
+    img.onload=()=>{ el.prepend(img); el.classList.add("has-asset"); };
+    img.src=el.dataset.asset;
+  });
+}
+function play(name){ try{ const a=new Audio("am-thanh/"+name+".mp3"); a.volume=.8; a.play().catch(()=>{}); }catch(e){} }
+
+/* Hình tạm vẽ bằng SVG */
+function bldSVG(k,lit){
+  const c=ORG[k].hex, w=lit?"#ffd34d":"#3b4a80", body=lit?c:"#9aa6c8";
+  const win=(x,y)=>`<rect x="${x}" y="${y}" width="16" height="14" rx="3" fill="${w}"/>`;
+  let wins=""; for(let r=0;r<3;r++)for(let i=0;i<4;i++) wins+=win(50+i*26,110+r*24);
+  const top = k==="tieuhoa" ? `<path d="M40 100 L40 80 L70 62 L70 80 L100 62 L100 80 L130 62 L130 80 L160 80 L160 100Z" fill="${body}" stroke="#1d2a5b" stroke-width="5"/><rect x="132" y="30" width="18" height="40" fill="${body}" stroke="#1d2a5b" stroke-width="5"/>`
+    : k==="tuanhoan" ? `<path d="M100 92 C70 50 30 78 52 100 L100 100 L148 100 C170 78 130 50 100 92Z" fill="${lit?"#ff7d97":"#b9c2dc"}" stroke="#1d2a5b" stroke-width="5"/>`
+    : `<rect x="90" y="40" width="20" height="60" fill="${body}" stroke="#1d2a5b" stroke-width="5"/><circle cx="100" cy="30" r="12" fill="${lit?"#ffd34d":"#b9c2dc"}" stroke="#1d2a5b" stroke-width="5"/>`;
+  return `<svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true">${top}<rect x="40" y="100" width="120" height="90" rx="6" fill="${body}" stroke="#1d2a5b" stroke-width="5"/>${wins}</svg>`;
+}
+const heroSVG=`<svg viewBox="0 0 200 200" width="100%" height="100%" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#1d2a5b" stroke-width="6"/><circle cx="100" cy="72" r="26" fill="#ffd9b8" stroke="#1d2a5b" stroke-width="5"/><path d="M70 64 Q100 30 130 64 L130 70 L70 70Z" fill="#ef4565" stroke="#1d2a5b" stroke-width="5"/><path d="M58 170 Q60 112 100 108 Q140 112 142 170Z" fill="#ef4565" stroke="#1d2a5b" stroke-width="5"/><path d="M86 130 L100 122 L114 130 L100 150Z" fill="#ffc93c" stroke="#1d2a5b" stroke-width="4"/><circle cx="91" cy="74" r="3.5" fill="#1d2a5b"/><circle cx="109" cy="74" r="3.5" fill="#1d2a5b"/><path d="M92 84 Q100 90 108 84" stroke="#1d2a5b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const paIcon=n=>n===1?`<svg viewBox="0 0 40 40" width="100%" height="100%"><rect x="6" y="6" width="28" height="28" rx="8" fill="#fff" stroke="#1d2a5b" stroke-width="3.5"/><path d="M13 27 L20 13 L27 27Z" fill="#ffc93c" stroke="#1d2a5b" stroke-width="3"/></svg>`
+  :`<svg viewBox="0 0 40 40" width="100%" height="100%"><rect x="6" y="6" width="28" height="28" rx="8" fill="#1d2a5b"/><path d="M22 9 L13 22 L20 22 L17 31 L27 17 L20 17Z" fill="#ffc93c"/></svg>`;
+
+/* ================= MÀN HÌNH ================= */
+function render(){
+  const v=document.getElementById("view"), view=state.view;
+  document.getElementById("fab").hidden = view!=="station";
+  document.body.classList.toggle("menu-mode", view==="menu");
+  if(view!=="station") document.getElementById("chat").hidden=true;
+  v.innerHTML = view==="map"?mapView(): view==="station"?stationView(): view==="compare"?compareView(): menuView();
+  hydrate(v); hydrate(document.querySelector(".hud"));
+  bindView();
+  if(typeof updateMusic==="function") updateMusic();
+}
+
+function menuView(){
+  return `${state.demo?demoBanner():""}
+  <section class="menu">
+    <div>
+      <span class="chip">TNXH 3 · Ôn tập Con người và sức khỏe</span>
+      <h1 style="margin-top:12px">Giải cứu<br><span>Thành phố Cơ thể</span></h1>
+      <p class="lead">Mỗi nhóm là một đội kĩ sư: đọc yêu cầu, chế tạo, thử nghiệm, đánh giá và cải tiến công trình của mình cho tới khi thành phố sáng đèn trở lại.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn big" data-act="go" data-view="map">Vào thành phố</button>
+        <button class="btn big white" data-act="intro">Xem tín hiệu khẩn cấp</button>
+      </div>
+      <div class="pa-legend">
+        ${Object.values(ORG).map(o=>`<div><span><b>${o.short}</b><small>PA1 · ${o.pa[1].name} &nbsp;|&nbsp; PA2 · ${o.pa[2].name}</small></span></div>`).join("")}
+      </div>
+      <div class="credit">${slot("logo/logo-truong.png","")}<b>Trường Tiểu học Thực hành Đại học Sài Gòn</b>
+        <button class="btn sm white" data-act="credit">Nhóm tác giả</button></div>
+    </div>
+    <div class="hero logo">${slot("logo/logo-app.png",heroSVG)}</div>
+  </section>`;
+}
+function demoBanner(){ return `<div class="banner"><span>Nhóm 1, 2, 3 đang có dữ liệu ví dụ để xem thử. Xóa trước khi dạy thật.</span><button class="btn sm white" data-act="clear">Xóa dữ liệu ví dụ</button></div>`; }
+
+function lvlOf(k){ return ORG[k].groups.filter(g=>passed(last(g))).length; }
+function mapView(){
+  const total=Object.keys(ORG).reduce((s,k)=>s+lvlOf(k),0), allLit=total===6;
+  return `${state.demo?demoBanner():""}
+  <div class="stage">
+    <div class="bgslot slot" data-asset="map/map-toi.jpg"></div>
+    <div class="bgslot slot lit" data-asset="map/map-sang.jpg" style="opacity:${0.25+0.75*total/6}"></div>
+    ${slot(`nhan-vat/${allLit?"virus-x-thua":"virus-x"}.png`,"","virus")}
+    <div class="blds">${Object.keys(ORG).map(k=>{const l=lvlOf(k), slug=organSlug(k);
+      return `<button class="bld" data-lvl="${l}" data-act="pick" data-g="${ORG[k].groups[0]}" aria-label="${ORG[k].name}, ${l} trên 2 đội đạt">
+        ${slot(`cong-trinh/${slug}-${l?"sang":"toi"}.png`, bldSVG(k,l>0))}
+        <span class="name">${l===2?"Đã sáng đèn":l===1?"1/2 đội đạt":"Đang mất điện"}</span></button>`;}).join("")}</div>
+  </div>
+  <div class="mapbar"><b style="font-family:var(--f-display);font-size:1.2rem">${total}/6 đội đạt chuẩn</b><div class="progress"><i style="width:${total/6*100}%"></i></div>
+    ${allLit?`<span class="chip ok">Thành phố đã hồi sinh</span>`:""}</div>
+  <div class="groups">${[1,2,3,4,5,6].map(g=>groupCard(g)).join("")}</div>`;
+}
+function statusChip(g){ const l=last(g); return !l?`<span class="chip new">Chưa thử</span>`:passed(l)?`<span class="chip ok">Đạt chuẩn</span>`:`<span class="chip fix">Đang cải tiến</span>`; }
+function groupCard(g){
+  const k=organOf(g), o=ORG[k], p=paOf(g), at=state.groups[g].attempts, l=at.at(-1);
+  return `<button class="gcard" style="--c:${o.hex}" data-act="pick" data-g="${g}">
+    <span class="row"><b>Đội ${g}</b>${statusChip(g)}</span>
+    <span style="font-weight:800">${o.name}</span>
+    <span class="row"><span class="chip pa${p}">PA${p} · ${o.pa[p].name}</span></span>
+    <span class="bar"><i style="width:${l?score(l)/5*100:0}%"></i></span>
+    <small class="muted" style="font-weight:700">${at.length?`${at.length} lần thử · gần nhất ${score(l)}/5`:"Chưa có lần thử nào"}</small>
+  </button>`;
+}
+
+function stationView(){
+  const g=state.current, k=organOf(g), o=ORG[k], p=paOf(g), st=state.step[g]||1, at=state.groups[g].attempts;
+  const d=draft(g);
+  const done = {1:st>1||at.length>0, 2:st>2||at.length>0, 3:!!d.result||at.length>0, 4:!!d.result||at.length>0, 5:at.length>1};
+  const say = {1:"Đọc kĩ yêu cầu trước khi làm nhé!",2:"Làm theo từng bước, cần gì cứ hỏi ta!",3:"Kĩ sư thật luôn thử thật, kể cả khi chưa đạt.",4:"Cùng xem công trình đạt mấy tiêu chí nào!",5:"Sửa đúng chỗ, thử lại, công trình sẽ tốt hơn!"}[st];
+  const pose = {1:"sieu-nhan-chi-tay",2:"sieu-nhan-chao",3:"sieu-nhan-suy-nghi",4:d.result?(passed(d.result)?"sieu-nhan-khen":"sieu-nhan-canh-bao"):"sieu-nhan-suy-nghi",5:"sieu-nhan-khen"}[st];
+  return `<div class="st-head" style="--c:${o.hex}">
+      <button class="btn sm white" data-act="go" data-view="map">← Thành phố</button>
+      <span class="dot"></span><h2>Đội ${g} · ${o.name}</h2>
+      <span class="chip pa${p}">PA${p} · ${o.pa[p].name}</span>${statusChip(g)}
+    </div>
+    <nav class="edp" aria-label="Quy trình thiết kế kĩ thuật">${STEPS.map(s=>`<button data-act="step" data-s="${s.n}" class="${done[s.n]&&s.n!==st?"done":""}" ${s.n===st?'aria-current="step"':""}>
+      ${slot(s.icon,s.n)}<span class="lbl">${s.n}. ${s.name}</span></button>`).join("")}</nav>
+    <section class="frame panel" style="--c:${o.hex}">
+      <div class="sec">${[null,stepReq,stepBuild,stepTest,stepEval,stepImprove][st](g,o,p,d)}</div>
+      <aside class="side">${slot(`map/bien-ten-${organSlug(k)}.jpg`,"","banner-img")}${slot(`nhan-vat/${pose}.png`,heroSVG)}<p class="say">${say}</p></aside>
+    </section>`;
+}
+function nextRow(g,prev,next,nextLabel,dis=false){
+  return `<div class="nextrow">${prev?`<button class="btn white" data-act="step" data-s="${prev}">← ${STEPS[prev-1].name}</button>`:"<span></span>"}
+    ${next?`<button class="btn" data-act="step" data-s="${next}" ${dis?"disabled":""}>${nextLabel||"Tiếp: "+STEPS[next-1].name} →</button>`:""}</div>`;
+}
+function critList(g){ return `<ul class="crit">${critOf(g).map(c=>`<li><span class="cid">${c.id}</span><span>${esc(c.text)}</span><span class="tag ${c.type}">${c.type==="ai"?"AI xem ảnh":"Đội tự thử"}</span></li>`).join("")}</ul>`; }
+
+function stepReq(g,o,p){
+  return `<h3>Bước 1 · Yêu cầu kĩ thuật</h3>
+    <div class="story"><b>Vấn đề:</b> ${esc(o.problem)}</div>
+    <p style="font-weight:700">Công trình của đội đạt chuẩn khi đủ 5 tiêu chí dưới đây. Phương án của đội: <b>${o.pa[p].name}</b> (${o.pa[p].desc.toLowerCase()}).</p>
+    ${critList(g)}
+    ${nextRow(g,null,2,"Bắt đầu chế tạo")}`;
+}
+function stepBuild(g,o,p){
+  const P=o.pa[p], slug=organSlug(organOf(g));
+  const vbox = P.video===false
+    ? `<div class="video" style="position:relative"><img src="cover/${slug}-pa${p}.jpg" alt="${esc(P.name)}" style="width:100%;height:100%;object-fit:cover;display:block"><div style="position:absolute;left:0;right:0;bottom:0;background:rgba(15,22,58,.82);color:#fff;font-weight:800;text-align:center;padding:10px">Phương án này làm theo các bước bên dưới nhé.</div></div>`
+    : `<div class="video" id="vidbox"><video id="vid" controls playsinline preload="metadata" poster="cover/${slug}-pa${p}.jpg" src="video/${slug}-pa${p}.mp4"></video></div>`;
+  return `<h3>Bước 2 · Chế tạo</h3>
+    <div><b>Xem video hướng dẫn</b><div style="margin-top:8px">${vbox}</div></div>
+    <div><b>Vật liệu của đội</b><ul class="mats" style="margin-top:8px">${P.mats.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>Các bước làm</b>${P.video===false?`<button class="btn sm" data-act="readall">Nghe toàn bộ hướng dẫn</button>`:""}</div>
+    <ol class="steps2">${P.steps.map((s,i)=>`<li class="scard">
+      <span class="snum">${i+1}</span>
+      <span class="slot simg" data-asset="huong-dan/${slug}-pa${p}-b${i+1}.jpg"></span>
+      <span class="stext">${esc(s)}</span>
+      ${P.video===false?`<button class="btn sm white" data-act="readone" data-i="${i}" aria-label="Nghe bước ${i+1}">Nghe</button>`:""}</li>`).join("")}</ol>
+    <p class="muted" style="font-weight:700">Gặp khó? Bấm “Hỏi Siêu nhân” ở góc màn hình.</p>
+    ${nextRow(g,1,3,"Làm xong, đi thử nghiệm")}`;
+}
+function triRow(c,kind,d){
+  const v=(kind==="t"?d.test:d.teacher)[c.id], dis=d.result?"disabled":"";
+  return `<div class="tri"><span class="cid">${c.id}</span><span>${esc(c.text)}</span><span class="opts">
+    <button class="y" data-act="tri" data-k="${kind}" data-id="${c.id}" data-v="dat" aria-pressed="${v==="dat"}" ${dis}>Đạt</button>
+    <button class="n" data-act="tri" data-k="${kind}" data-id="${c.id}" data-v="chua_dat" aria-pressed="${v==="chua_dat"}" ${dis}>Chưa đạt</button></span></div>`;
+}
+function stepTest(g,o,p,d){
+  const T=critOf(g).filter(c=>c.type==="t"), n=d.result?d.result.n:state.groups[g].attempts.length+1;
+  const ready=d.blob && T.every(c=>d.test[c.id]);
+  return `<h3>Bước 3 · Thử nghiệm · Lần ${n}</h3>
+    <p style="font-weight:700">Cả đội cùng làm thử từng tiêu chí, rồi bấm kết quả thật.</p>
+    ${T.map(c=>triRow(c,"t",d)).join("")}
+    <div><b>Chụp ảnh công trình</b><p class="muted" style="font-weight:700;font-size:.92rem">Chụp thẳng từ trên xuống, thấy rõ cả mô hình và thẻ tên. Không chụp mặt bạn.</p>
+      <div class="photo" style="margin-top:8px">${d.url?`<img src="${d.url}" alt="Ảnh công trình lần ${n}">`:""}
+        <label class="btn ${d.blob?"white":""}" for="photoIn">${d.blob?"Chụp lại":"Chụp ảnh"}<input id="photoIn" type="file" accept="image/*" capture="environment" ${d.result?"disabled":""}></label></div></div>
+    ${d.error&&!d.loading?`<div class="err">${esc(d.error)}</div>`:""}
+    ${nextRow(g,2,4,"Gửi kiểm định",!ready)}`;
+}
+function gvPanel(g,d){
+  const C=critOf(g);
+  return `<div class="gvbox" style="border:3px solid var(--navy);border-radius:18px;padding:14px;background:#fffbea;display:grid;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-family:var(--f-display);font-size:1.25rem">Giáo viên chấm công trình</b>
+      <button class="btn green" data-act="gvPass">✔ Giáo viên xác nhận ĐẠT CHUẨN</button></div>
+    <p class="muted" style="font-weight:700;margin:0">Hoặc chấm từng tiêu chí rồi bấm Lưu kết quả.</p>
+    ${C.map(c=>triRow(c,c.type==="ai"?"teacher":"t",d)).join("")}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn navy" data-act="saveT" ${C.every(c=>(c.type==="ai"?d.teacher:d.test)[c.id])?"":"disabled"}>Lưu kết quả</button>
+    ${d.gv&&sample&&aiImages&&!teacherMode&&navigator.onLine?`<button class="btn sm white" data-act="gvClose">Quay lại AI chấm</button>`:""}</div></div>`;
+}
+function stepEval(g,o,p,d){
+  const useT = teacherMode || !sample || !aiImages || d.gv || !navigator.onLine;
+  const T=critOf(g).filter(c=>c.type==="t");
+  const gvBtn=`<button class="btn sm white" data-act="gvOpen">Giáo viên chấm</button>`;
+  if(d.result) return `<h3>Bước 4 · Đánh giá</h3>${resultBox(g,d.result)}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-weight:700">${d.result.mode==="gv"?"Kết quả do giáo viên chấm.":"Kết quả do AI chấm."}</span><button class="btn sm white" data-act="gvRegrade">Giáo viên chấm lại</button></div>
+    ${nextRow(g,3,5,passed(d.result)?"Xem nhật kí":"Đi cải tiến")}`;
+  if(d.loading) return `<h3>Bước 4 · Đánh giá</h3><div class="loading"><div class="spin"></div>Siêu nhân đang xem công trình của Đội ${g}…</div>`;
+  if(useT) return `<h3>Bước 4 · Đánh giá</h3>${gvPanel(g,d)}${nextRow(g,3,null)}`;
+  if(!d.blob) return `<h3>Bước 4 · Đánh giá</h3><p style="font-weight:700">Đội cần thử nghiệm và chụp ảnh ở bước 3 trước.</p><div>${gvBtn}</div>${nextRow(g,3,null)}`;
+  if(!T.every(c=>d.test[c.id])) return `<h3>Bước 4 · Đánh giá</h3><p style="font-weight:700">Đội chưa bấm kết quả tự thử ở bước 3.</p><div>${gvBtn}</div>${nextRow(g,3,null)}`;
+  return `<h3>Bước 4 · Đánh giá</h3><p style="font-weight:700">AI so ảnh của đội với ảnh mẫu và chấm A1, A2, A3. Giáo viên có thể chấm thay bất cứ lúc nào.</p>${d.error?`<div class="err">${esc(d.error)}</div>`:""}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn big green" data-act="runAI">Gửi AI kiểm định</button>${gvBtn}</div>`;
+}
+function resultBox(g,a){
+  const s=score(a), ok=passed(a), k=organOf(g);
+  return `<div class="result ${ok?"pass":"fail"}">
+    <div class="scoreline"><span class="big">${s}/5 tiêu chí đạt</span>${ok?`<span class="chip ok">Đạt chuẩn · công trình bật đèn</span>`:`<span class="chip fix">Cần cải tiến</span>`}</div>
+    ${critOf(g).map(c=>`<div class="rline"><span class="mark ${a.res[c.id]}">${MARK[a.res[c.id]]}</span><span class="cid">${c.id}</span><div><p style="font-weight:700">${esc(c.text)}</p>${a.notes&&a.notes[c.id]?`<p class="note">${esc(a.notes[c.id])}</p>`:""}</div></div>`).join("")}
+    ${a.khen||a.goiy?`<div class="speech">${a.khen?`<p><b>Khen:</b> ${esc(a.khen)}</p>`:""}${a.goiy?`<p><b>${ok?"Làm đẹp hơn:":"Việc cần sửa:"}</b> ${esc(a.goiy)}</p>`:""}</div>`:""}
+    ${ok?`<div class="badge">${slot(`huy-hieu/huy-hieu-${organSlug(k)}.png`,`<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="20" r="17" fill="${ORG[k].hex}" stroke="#1d2a5b" stroke-width="3"/><path d="M13 20 L18 25 L28 14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`)}<b>Đội ${g} nhận huy hiệu ${ORG[k].name}!</b></div>`:""}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm white" data-act="speak">Đọc to nhận xét</button>${ok?`<button class="btn sm" data-act="cert">Nhận giấy khen</button>`:""}</div>
+  </div>`;
+}
+function stepImprove(g,o,p,d){
+  const at=state.groups[g].attempts, l=at.at(-1);
+  return `<h3>Bước 5 · Cải tiến</h3>
+    ${l&&!passed(l)?`<div class="story" style="background:#ffeef0;border-color:var(--no)"><b>Việc cần sửa:</b> ${esc(l.goiy||"Xem lại các tiêu chí chưa đạt.")}</div>`:""}
+    ${l&&passed(l)?`<div class="story" style="background:#e6f8f0;border-color:var(--ok)"><b>Đạt chuẩn!</b> Đội có thể thử thêm một lần để làm công trình đẹp và rõ hơn.</div>`:""}
+    <div><b>Nhật kí kĩ sư · Đội ${g}</b>${logTable(g)}</div>
+    <div class="nextrow"><button class="btn white" data-act="step" data-s="4">← Đánh giá</button>
+      <button class="btn" data-act="retry">${l&&passed(l)?"Thử thêm lần nữa":"Đã sửa xong, thử lần "+((l?l.n:0)+1)}</button></div>`;
+}
+function logTable(g){
+  const at=state.groups[g].attempts;
+  if(!at.length) return `<p class="muted" style="font-weight:700">Chưa có lần thử nào.</p>`;
+  const rows=at.map(a=>`<tr><td class="n">${a.n}</td><td>${a.thumb?`<img src="${a.thumb}" alt="Ảnh lần ${a.n}">`:`<span class="noimg">${state.demo?"ví dụ":"không ảnh"}</span>`}</td>
+    <td>${critOf(g).map(c=>`<span class="mini ${a.res[c.id]}" title="${c.id}: ${LABEL[a.res[c.id]]}">${c.id}</span>`).join("")}</td>
+    <td class="n">${score(a)}/5</td><td style="font-weight:700">${passed(a)?"Đạt chuẩn":esc(a.goiy||"")}</td></tr>`).join("");
+  const imp=at.length>1?`<p class="improve">Sau ${at.length} lần thử: từ ${score(at[0])}/5 lên ${score(at.at(-1))}/5 tiêu chí.</p>`:"";
+  return `<div class="tablewrap" style="margin-top:6px"><table><thead><tr><th>Lần</th><th>Ảnh</th><th>Tiêu chí</th><th>Điểm</th><th>Việc cần sửa</th></tr></thead><tbody>${rows}</tbody></table></div>${imp}`;
+}
+
+function compareView(){
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="font-size:2.2rem">So sánh hai phương án</h2><button class="btn white" data-act="summary">Xem video tổng kết</button></div>
+  <p style="font-weight:700;max-width:70ch">Hai đội cùng dựng một công trình bằng hai phương án khác nhau. So sánh xem mỗi phương án có điểm gì hay.</p>
+  <div class="cmp">${Object.keys(ORG).map(k=>{const o=ORG[k];
+    return `<article class="cmprow" style="--c:${o.hex}"><header>${o.name}</header><div class="cmpgrid">${o.groups.map(g=>{const p=paOf(g),at=state.groups[g].attempts,l=at.at(-1);
+      return `<div class="cmpcell"><span class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-family:var(--f-display);font-size:1.2rem">Đội ${g}</b><span class="chip pa${p}">PA${p} · ${o.pa[p].name}</span></span>
+        <span class="big">${l?score(l)+"/5":"–"}</span>
+        <span class="muted" style="font-weight:700">${at.length?`${at.length} lần thử${at.length>1?` · từ ${score(at[0])}/5 lên ${score(l)}/5`:""}`:"Chưa thử"}</span>
+        ${statusChip(g)}</div>`;}).join("")}</div></article>`;}).join("")}</div>
+  <div class="qs"><b style="font-family:var(--f-display);font-size:1.25rem">Cùng thảo luận</b><ol>
+    <li>Mô hình nào giúp em biết các bộ phận nằm ở đâu?</li>
+    <li>Mô hình nào cho em thấy cơ quan làm việc như thế nào?</li>
+    <li>Phương án nào dễ làm hơn? Phương án nào cần cẩn thận hơn?</li>
+    <li>Nếu được làm lại, đội em muốn thêm gì cho mô hình của mình?</li></ol></div>`;
+}
+
+/* ================= HÀNH ĐỘNG ================= */
+const organSlug=k=>k==="tieuhoa"?"tieu-hoa":k==="tuanhoan"?"tuan-hoan":"than-kinh";
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]"); if(!t) return;
+  const act=t.dataset.act, g=state.current, d=draft(g);
+  if(act==="go"){ state.view=t.dataset.view; save(); render(); scrollTo(0,0); }
+  else if(act==="pick"){ state.current=+t.dataset.g; state.view="station"; save(); render(); scrollTo(0,0); }
+  else if(act==="step"){ state.step[g]=+t.dataset.s; save(); render(); }
+  else if(act==="tri"){ (t.dataset.k==="t"?d.test:d.teacher)[t.dataset.id]=t.dataset.v; if(t.dataset.v==="dat") play("dung"); render(); }
+  else if(act==="runAI") runAI(g);
+  else if(act==="saveT") saveTeacher(g);
+  else if(act==="gvOpen"){ d.gv=true; render(); }
+  else if(act==="gvClose"){ d.gv=false; render(); }
+  else if(act==="gvPass"){ critOf(g).forEach(c=>{ (c.type==="ai"?d.teacher:d.test)[c.id]="dat"; }); saveTeacher(g); }
+  else if(act==="gvRegrade"){ const at=state.groups[g].attempts; if(at.length && at.at(-1)===d.result) at.pop();
+    critOf(g).forEach(c=>{ (c.type==="ai"?d.teacher:d.test)[c.id]=d.result.res[c.id]==="dat"?"dat":"chua_dat"; });
+    d.result=null; d.gv=true; save(); render(); }
+  else if(act==="retry"){ drafts[g]=null; state.step[g]=2; save(); render(); scrollTo(0,0); }
+  else if(act==="speak") speakResult(g,d.result||last(g));
+  else if(act==="readone"||act==="readall"){
+    const P=ORG[organOf(g)].pa[paOf(g)], i=+t.dataset.i;
+    document.querySelectorAll(".scard").forEach((c,j)=>c.classList.toggle("reading", act==="readone"&&j===i));
+    const text = act==="readone" ? `Bước ${i+1}. ${P.steps[i]}` : P.steps.map((s,j)=>`Bước ${j+1}. ${s}`).join(" ");
+    const was=speakOn; speakOn=true; say(text); speakOn=was;
+  }
+  else if(act==="clear"){ state={demo:false,view:state.view,current:1,step:{},groups:blankGroups()}; for(const k in drafts) drafts[k]=null; save(); closeModal(); render(); }
+  else if(act==="demo"){ state=demoState(); state.view="map"; save(); closeModal(); render(); }
+  else if(act==="teacher") openTeacher();
+  else if(act==="music"){ musicOn=!musicOn; updateMusic(); }
+  else if(act==="credit") openModal(`<h2>Nhóm tác giả</h2><div class="slot" data-asset="tac-gia/anh-nhom.jpg" style="border-radius:16px;overflow:hidden;aspect-ratio:16/9"></div><p style="font-weight:700">Trường Tiểu học Thực hành Đại học Sài Gòn</p><button class="btn navy" data-act="close-modal">Đóng</button>`);
+  else if(act==="cert") openCert(g);
+  else if(act==="summary"){ duck(true); openModal(`<h2>Tổng kết</h2><video controls playsinline autoplay src="intro/tong-ket.mp4" style="width:100%;border-radius:16px;background:#000"></video><button class="btn navy" data-act="close-modal">Đóng</button>`); }
+  else if(act==="intro") openIntro();
+  else if(act==="close-modal") closeModal();
+  else if(act==="chat-open") openChat();
+  else if(act==="chat-close"){ document.getElementById("chat").hidden=true; document.getElementById("fab").hidden=state.view!=="station"; }
+  else if(act==="q") askLocal(t.dataset.i);
+});
+function bindView(){
+  const pin=document.getElementById("photoIn");
+  if(pin) pin.onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const g=state.current, d=draft(g);
+    try{ const {blob,thumb}=await prepImage(f); if(d.url) URL.revokeObjectURL(d.url); d.blob=blob; d.thumb=thumb; d.url=URL.createObjectURL(blob); d.error=null; play("chup-anh"); }
+    catch(err){ d.error="Không mở được ảnh này. Hãy chụp lại."; }
+    render(); };
+  const vid=document.getElementById("vid");
+  if(vid){ vid.onplay=()=>duck(true); vid.onpause=vid.onended=()=>duck(false); }
+  if(vid) vid.onerror=()=>{ const vb=document.getElementById("vidbox"); vb.innerHTML=`<img src="${vid.getAttribute("poster")}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`; };
+}
+
+async function prepImage(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url;});
+    const fit=max=>{const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*r); c.height=Math.round(img.naturalHeight*r); c.getContext("2d").drawImage(img,0,0,c.width,c.height); return c;};
+    const blob=await new Promise(r=>fit(1280).toBlob(r,"image/jpeg",.85));
+    return {blob, thumb:fit(200).toDataURL("image/jpeg",.6)};
+  } finally { URL.revokeObjectURL(url); }
+}
+const totalLit=()=>Object.keys(ORG).reduce((s,k)=>s+lvlOf(k),0);
+function finish(g,a){
+  const before=totalLit();
+  const d=draft(g); state.groups[g].attempts.push(a); d.result=a; d.loading=false; save(); render();
+  play(passed(a)?"bat-den":"sai");
+  if(before<6 && totalLit()===6){ setTimeout(openRevive,1800); }
+  else speakResult(g,a);
+}
+function openRevive(){
+  duck(true);
+  openModal(`<div class="revive">
+    <video id="revV" src="intro/tong-ket.mp4" autoplay playsinline controls style="width:100%;border-radius:16px;background:#000"></video>
+    <div class="slot" id="revImg" data-asset="nhan-vat/virus-x-thua.png" hidden></div>
+    <h2 style="font-size:2.2rem">Thành phố đã hồi sinh!</h2>
+    <p style="font-weight:700">Cả 6 đội kĩ sư đã khôi phục ba công trình. Virus X đã bị đánh bại!</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" data-act="go" data-view="map" onclick="closeModal()">Xem thành phố</button><button class="btn white" data-act="go" data-view="compare" onclick="closeModal()">So sánh phương án</button></div></div>`);
+  const v=document.getElementById("revV");
+  v.onended=()=>duck(false);
+  v.onerror=()=>{ v.hidden=true; document.getElementById("revImg").hidden=false; playLong("thanh-pho-hoi-sinh"); say("Chúc mừng các kĩ sư nhí! Thành phố Cơ thể đã hồi sinh. Virus X đã bị đánh bại!"); };
+  v.play().catch(()=>{});
+}
+function openCert(g){
+  const k=organOf(g), o=ORG[k], p=paOf(g);
+  playLong("chien-thang");
+  const day=new Date().toLocaleDateString("vi-VN");
+  openModal(`<div class="cert"><div class="slot" data-asset="khung/giay-khen.jpg"></div>
+    <div class="txt"><span class="t1">Chứng nhận Kĩ sư nhí</span><span class="t2">Đội ${g}</span>
+    <span class="t3">đã hoàn thành công trình ${o.name}<br>${o.pa[p].name} · ${day}</span></div></div>
+    <button class="btn navy" data-act="close-modal">Đóng</button>`,"wide");
+}
+
+/* nhạc nền */
+let musicOn=true, bgm=null, bgmSrc="", unlocked=false;
+function playLong(name){ try{ duck(true); const a=new Audio("am-thanh/"+name+".mp3"); a.volume=.9; a.onended=()=>duck(false); a.play().catch(()=>duck(false)); }catch(e){} }
+function duck(on){ if(bgm) bgm.volume = on ? .05 : .22; }
+function updateMusic(){
+  const b=document.getElementById("musicBtn"); if(b) b.textContent="Nhạc: "+(musicOn?"Bật":"Tắt");
+  const want = state.view==="station" ? "am-thanh/nhac-tram.mp3" : "am-thanh/nhac-nen.mp3";
+  if(!musicOn||!unlocked){ if(bgm) bgm.pause(); return; }
+  if(!bgm){ bgm=new Audio(); bgm.loop=true; bgm.volume=.22; }
+  if(bgmSrc!==want){ bgmSrc=want; bgm.src=want; }
+  bgm.play().catch(()=>{});
+}
+document.addEventListener("click",()=>{ if(!unlocked){ unlocked=true; updateMusic(); } },{capture:true});
+function saveTeacher(g){
+  const d=draft(g), res={...d.teacher,...d.test}, miss=critOf(g).filter(c=>res[c.id]!=="dat").map(c=>c.id);
+  d.gv=false; finish(g,{n:state.groups[g].attempts.length+1,thumb:d.thumb,mode:"gv",res,notes:{},khen:miss.length?"":"Giáo viên xác nhận công trình đạt chuẩn. Giỏi lắm các kĩ sư nhí!",goiy:miss.length?`Sửa các tiêu chí ${miss.join(", ")} rồi thử lại.`:""});
+}
+async function getSampleImage(g){
+  try{ const r=await fetch(`mau/${organSlug(organOf(g))}-pa${paOf(g)}.jpg`); if(!r.ok) return null; const b=await r.blob(); return b.type.startsWith("image")?b:null; }catch(e){ return null; }
+}
+async function runAI(g){
+  const d=draft(g), k=organOf(g), o=ORG[k], p=paOf(g), prev=last(g), A=o.A;
+  d.loading=true; d.error=null; render();
+  const ref=await getSampleImage(g);
+  const prevTxt=prev?`Đây là lần thử thứ ${prev.n+1}. Lần trước chưa đạt: ${A.filter(c=>prev.res[c.id]!=="dat").map(c=>c.id).join(", ")||"không có"}. Gợi ý lần trước: "${prev.goiy||""}". Nếu đội đã cải thiện, hãy khen cụ thể.`:"Đây là lần thử đầu tiên.";
+  const prompt=`Bạn là Siêu nhân Sức Khỏe, "AI kiểm định công trình" trong tiết học STEM lớp 3 (Tự nhiên và Xã hội, ôn tập chủ đề Con người và sức khỏe).
+${ref?"Ảnh thứ nhất là SẢN PHẨM MẪU đạt chuẩn của thầy cô. Ảnh thứ hai là công trình của đội cần chấm.":"Ảnh đính kèm là công trình của đội cần chấm."}
+Công trình: mô hình ${o.coquan} ("${o.name}"), phương án ${o.pa[p].name}, do học sinh 8–9 tuổi làm thủ công.
+Chỉ chấm phần cấu tạo nhìn thấy trong ảnh theo 3 tiêu chí:
+${A.map(c=>`${c.id}: ${c.text}`).join("\n")}
+Quy tắc:
+- Kết quả mỗi tiêu chí là "dat", "chua_dat" hoặc "khong_ro" (khi ảnh mờ, bị che, không thấy rõ).
+- Chấm theo mức lớp 3: đúng vị trí tương đối và đúng thứ tự là đạt, không cần chính xác như sách y học.${ref?" Ảnh mẫu chỉ để tham khảo bố cục và vị trí các bộ phận; ảnh mẫu có thể chưa có thẻ tên, đèn hay xi lanh, nên đừng trừ điểm đội vì khác ảnh mẫu ở những phần đó. Không bắt buộc giống hệt về màu sắc hay cách trang trí. Không nhắc lại chữ ghi trên ảnh mẫu.":""}
+- Bỏ qua người hoặc khuôn mặt trong ảnh, không nhận xét về người.
+- Nếu ảnh không phải mô hình ${o.coquan}, cho tất cả "khong_ro" và trong "goiy" nhắc chụp lại đúng công trình.
+- Tiếng Việt đơn giản, thân thiện, gọi học sinh là "các kĩ sư nhí". Mỗi "nhanxet" tối đa 18 từ, nói rõ thấy gì hoặc thiếu gì. Không chê bai.
+- "khen": 1 câu khen cụ thể. "goiy": 1 việc cụ thể nhất nên sửa (nếu đều đạt thì gợi ý 1 cách làm rõ hoặc đẹp hơn), tối đa 25 từ. Không nói ra đáp án chức năng của các cơ quan.
+${prevTxt}
+Chỉ trả về JSON: {"tieuchi":[{"id":"A1","ketqua":"dat","nhanxet":"..."},{"id":"A2","ketqua":"...","nhanxet":"..."},{"id":"A3","ketqua":"...","nhanxet":"..."}],"khen":"...","goiy":"..."}`;
+  try{
+    const imgs=ref?[ref,d.blob]:[d.blob];
+    let data=null;
+    const call=async images=>{
+      const opts={images,modelTier:"default"};
+      try{ if(typeof sample.json==="function"){ const v=await sample.json(prompt,opts); if(v&&Array.isArray(v.tieuchi)) return v; } }
+      catch(e){ if(e&&(e.code==="not_granted"||e.code==="rate_limited")) throw e; }
+      const r=await sample(prompt,opts); return parseJSON(r.text);
+    };
+    try{ data=await call(imgs); }catch(e){ if(ref&&!(e&&(e.code==="not_granted"||e.code==="rate_limited"))) data=await call([d.blob]); else throw e; }
+    if(!data||!Array.isArray(data.tieuchi)) throw {code:"bad"};
+    const res={...d.test}, notes={};
+    A.forEach(c=>{const t=data.tieuchi.find(x=>x.id===c.id)||{}; res[c.id]=["dat","chua_dat","khong_ro"].includes(t.ketqua)?t.ketqua:"khong_ro"; notes[c.id]=t.nhanxet||"";});
+    const a={n:state.groups[g].attempts.length+1,thumb:d.thumb,mode:"ai",res,notes,khen:data.khen||"",goiy:data.goiy||""};
+    const failT=o.pa[p].T.filter(c=>res[c.id]!=="dat");
+    if(failT.length&&A.every(c=>res[c.id]==="dat")) a.goiy=`Cấu tạo đã đúng. Đội sửa tiếp phần thử ${failT.map(c=>c.id).join(", ")}: ${failT[0].text.charAt(0).toLowerCase()+failT[0].text.slice(1)}`;
+    finish(g,a);
+  }catch(e){
+    d.loading=false;
+    if(e&&e.code==="offline"){ d.gv=true; d.error="Máy đang mất mạng nên AI chưa chấm được. Thầy cô chấm thay ở bảng bên dưới nhé."; render(); return; }
+    d.error=e&&e.code==="not_granted"?"Trang chưa được cấp quyền dùng AI. Bật quyền rồi bấm lại, hoặc chuyển sang thầy cô chấm (nút Giáo viên).":e&&e.code==="rate_limited"?"AI đang bận, chờ khoảng một phút rồi bấm lại.":"AI chưa đọc được ảnh lần này. Kiểm tra mạng rồi bấm lại, hoặc chuyển sang thầy cô chấm (nút Giáo viên).";
+    render();
+  }
+}
+function parseJSON(t){ try{ const m=String(t).match(/\{[\s\S]*\}/); return m?JSON.parse(m[0]):null; }catch(e){ return null; } }
+
+/* ================= GIỌNG NÓI ================= */
+let viVoice=null;
+function pickVi(){ try{ const vs=speechSynthesis.getVoices(); viVoice=vs.find(v=>/^vi(-|_|$)/i.test(v.lang))||null; }catch(e){ viVoice=null; } }
+try{ pickVi(); speechSynthesis.addEventListener("voiceschanged",pickVi); }catch(e){}
+function cleanSpeech(t){ return String(t).replace(/[*_#>`~|]/g," ").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,"").replace(/\s+/g," ").trim(); }
+function say(text){
+  if(!speakOn||!text) return;
+  text=cleanSpeech(text).slice(0,1900);
+  duck(true);
+  /* Ưu tiên giọng tiếng Việt có sẵn trên máy (đọc chuẩn tiếng Việt nhất) */
+  if(viVoice){ nativeSpeak(text); return; }
+  if(tts){ tts.speak(text,{language:"vi",rate:0.95}).then(()=>duck(false)).catch(()=>nativeSpeak(text)); return; }
+  nativeSpeak(text);
+}
+function nativeSpeak(text){ try{ if(!viVoice) pickVi(); const u=new SpeechSynthesisUtterance(text); u.lang="vi-VN"; if(viVoice) u.voice=viVoice; u.rate=0.95; u.onend=u.onerror=()=>duck(false); speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){ duck(false); } }
+function fallbackSpeak(text){ nativeSpeak(text); }
+function speakResult(g,a){
+  if(!a) return; const o=ORG[organOf(g)];
+  say(passed(a)?`Chúc mừng các kĩ sư nhí! ${o.name} đạt cả 5 tiêu chí. ${a.khen||""} Công trình đã bật đèn!`:`${o.name} đạt ${score(a)} trên 5 tiêu chí. ${a.khen||""} Việc cần sửa: ${a.goiy||""}`);
+}
+
+/* ================= CHATBOT ================= */
+function chatOf(g){ return chats[g]||(chats[g]=[]); }
+function openChat(){
+  const g=state.current, o=ORG[organOf(g)], p=paOf(g);
+  document.getElementById("chat").hidden=false; document.getElementById("fab").hidden=true;
+  document.getElementById("chatSub").textContent=`Đội ${g} · ${o.short} · ${o.pa[p].name}`;
+  const c=chatOf(g); if(!c.length) c.push({role:"assistant",content:`Chào các kĩ sư nhí Đội ${g}! Ta là Siêu nhân Sức Khỏe. Đội đang ở bước ${state.step[g]||1}. Có gì chưa rõ thì hỏi ta nhé!`});
+  drawChat();
+  micMsg((dict||recOK)?"":"Bấm vào ô hỏi, rồi bấm nút micro trên bàn phím để nói.");
+}
+function drawChat(typing){
+  const g=state.current, box=document.getElementById("msgs");
+  box.innerHTML=chatOf(g).map(m=>`<div class="m ${m.role==="user"?"me":"bot"}">${esc(m.content)}</div>`).join("")+(typing?`<div class="m bot typing" id="typing">${esc(typing)}</div>`:"");
+  box.scrollTop=box.scrollHeight;
+  const P=ORG[organOf(g)].pa[paOf(g)];
+  document.getElementById("quick").innerHTML=[`<button data-act="q" data-i="next">Bước tiếp theo là gì?</button>`,`<button data-act="q" data-i="mats">Cần vật liệu gì?</button>`,...P.faq.map((f,i)=>`<button data-act="q" data-i="${i}">${esc(f.q)}</button>`)].join("");
+}
+function askLocal(i){
+  const g=state.current, o=ORG[organOf(g)], P=o.pa[paOf(g)], st=state.step[g]||1, c=chatOf(g);
+  let q,a;
+  if(i==="next"){ q="Bước tiếp theo là gì?"; a=st<5?`Đội đang ở bước ${st}: ${STEPS[st-1].name}. Làm xong thì sang bước ${st+1}: ${STEPS[st].name}. ${st===2?"Nhớ làm thử từng tiêu chí trước khi chụp ảnh nhé!":""}`:"Đội đang ở bước Cải tiến. Sửa đúng chỗ chưa đạt rồi bấm thử lại nhé!"; }
+  else if(i==="mats"){ q="Cần vật liệu gì?"; a=`Đội cần: ${P.mats.join(", ")}. Thiếu gì thì giơ tay báo thầy cô nhé.`; }
+  else { const f=P.faq[+i]; q=f.q; a=f.a; }
+  c.push({role:"user",content:q},{role:"assistant",content:a}); drawChat(); say(a);
+}
+function chatContext(g){
+  const k=organOf(g), o=ORG[k], p=paOf(g), P=o.pa[p], st=state.step[g]||1, l=last(g);
+  return `[Thông tin cho Siêu nhân, học sinh không thấy phần này]
+Bạn là Siêu nhân Sức Khỏe, trợ lí quy trình trong tiết STEM lớp 3 "Giải cứu Thành phố Cơ thể". Người hỏi là học sinh 8–9 tuổi đang làm việc nhóm khi thầy cô chưa kịp tới.
+Đội ${g} làm "${o.name}" (mô hình ${o.coquan}), phương án ${p}: ${o.pa[p].name}.
+Đội đang ở bước ${st}/5: ${STEPS[st-1].name}. Quy trình: 1 Yêu cầu, 2 Chế tạo, 3 Thử nghiệm (tự thử T1–T2, chụp ảnh), 4 Đánh giá (AI chấm A1–A3), 5 Cải tiến.
+Vật liệu: ${P.mats.join("; ")}.
+Các bước làm: ${P.steps.map((s,i)=>`${i+1}) ${s}`).join(" ")}
+Tiêu chí: ${critOf(g).map(c=>`${c.id} ${c.text}`).join(" | ")}
+Lỗi hay gặp: ${P.faq.map(f=>`${f.q} → ${f.a}`).join(" | ")}
+${l?`Lần thử gần nhất: ${score(l)}/5, việc cần sửa: ${l.goiy||"không"}.`:"Đội chưa thử lần nào."}
+Cách trả lời:
+- Tiếng Việt đơn giản, xưng "ta", gọi "các kĩ sư nhí". Tối đa 3 câu ngắn.
+- Gợi mở để đội tự nghĩ và tự làm, không làm hộ. Không nói thẳng đáp án tên bộ phận, chức năng hay cách chăm sóc cơ quan mà đội phải tự viết vào thẻ; hãy gợi ý bằng câu hỏi liên hệ cơ thể của em.
+- Liên quan đến pin, điện, bo mạch bên trong, nước đổ ra sàn, kéo hoặc vật sắc: nhắc giơ tay gọi thầy cô.
+- Câu hỏi ngoài bài học: trả lời vui vẻ một câu rồi đưa đội quay lại công việc.
+- Không hỏi thông tin cá nhân.`;
+}
+
+/* Trả lời không cần mạng: tìm trong câu hỏi thường gặp, vật liệu, các bước */
+function localAnswer(g,q){
+  const o=ORG[organOf(g)], P=o.pa[paOf(g)], st=state.step[g]||1;
+  const N=t=>String(t||"").toLowerCase().normalize("NFC");
+  const Q=N(q), words=Q.split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1);
+  if(/pin|điện|bo mạch|kéo|dao|nước đổ|đổ nước|chảy máu|đau/.test(Q)) return "Phần này cần thầy cô giúp để an toàn. Các kĩ sư nhí giơ tay gọi thầy cô nhé!";
+  let best=null,bs=0;
+  (P.faq||[]).forEach(f=>{ const t=N(f.q+" "+f.a); const sc=words.filter(w=>t.includes(w)).length; if(sc>bs){bs=sc;best=f.a;} });
+  if(best&&bs>=2) return best;
+  if(/vật liệu|cần gì|đồ dùng|thiếu/.test(Q)) return `Đội cần: ${P.mats.join(", ")}. Thiếu gì thì giơ tay báo thầy cô nhé.`;
+  const m=Q.match(/bước\s*(\d)/); if(m&&P.steps&&P.steps[+m[1]-1]) return `Bước ${m[1]}: ${P.steps[+m[1]-1]}`;
+  if(/tiếp|bước|làm gì|làm sao|thế nào|như nào/.test(Q)) return st<5?`Đội đang ở bước ${st}: ${STEPS[st-1].name}. Làm xong thì sang bước ${st+1}: ${STEPS[st].name}. Xem lại video hướng dẫn nếu chưa rõ nhé!`:"Đội đang ở bước Cải tiến. Sửa đúng chỗ chưa đạt rồi bấm thử lại nhé!";
+  if(best&&bs>=1) return best;
+  return "Ta đang không có mạng nên chỉ trả lời được câu hỏi ngắn về vật liệu, các bước và lỗi hay gặp. Các kĩ sư nhí bấm câu hỏi nhanh bên dưới hoặc gọi thầy cô nhé!";
+}
+async function askAI(q){
+  const g=state.current, c=chatOf(g);
+  c.push({role:"user",content:q});
+  if(!sample||!navigator.onLine){ const a=localAnswer(g,q); c.push({role:"assistant",content:a}); drawChat(); say(a); return; }
+  drawChat("Siêu nhân đang nghĩ…");
+  const hist=c.slice(-8).map(m=>({role:m.role,content:m.content}));
+  while(hist.length&&hist[0].role!=="user") hist.shift();
+  hist[hist.length-1]={role:"user",content:chatContext(g)+"\n\nCâu hỏi của học sinh: "+q};
+  try{
+    const r=await sample(hist,{modelTier:"quick",cache:false,onText:({text})=>{const el=document.getElementById("typing"); if(el&&text&&text!=="Thinking...") el.textContent=text;}});
+    const a=(r.text||"").trim()||"Ta chưa nghe rõ, các kĩ sư nhí hỏi lại nhé!";
+    c.push({role:"assistant",content:a}); drawChat(); say(a);
+  }catch(e){
+    const a=e&&e.code==="rate_limited"?"Ta đang bận một chút, chờ một phút rồi hỏi lại nhé!":localAnswer(g,q);
+    c.push({role:"assistant",content:a}); drawChat(); say(a);
+  }
+}
+document.getElementById("compose").addEventListener("submit",e=>{ e.preventDefault(); const i=document.getElementById("ask"), q=i.value.trim(); if(!q) return; i.value=""; askAI(q); });
+let listening=false, rec=null, micTimer=null;
+const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recOK=!!SRec;
+const IN_CLAUDE=!!window.claude;
+function micMsg(t){ const h=document.getElementById("micHint"); if(!h) return; h.textContent=t||""; h.hidden=!t; }
+function stopLive(){ listening=false; clearTimeout(micTimer); document.getElementById("mic").classList.remove("live"); }
+function sendHeard(){ const input=document.getElementById("ask"), q=input.value.trim(); if(q){ input.value=""; micMsg(""); askAI(q); } }
+function useClaudeMic(btn,input){
+  if(!listening){
+    input.value=""; let finalText="";
+    dict.onPartial(({text})=>{ input.value=(finalText+" "+text).trim(); });
+    dict.onFinal(({text})=>{ finalText=(finalText+" "+text).trim(); input.value=finalText; });
+    dict.onState(({state:s})=>{ listening=s==="listening"; btn.classList.toggle("live",listening); });
+    micMsg("Đang nghe… nói xong bấm lại nút micro để gửi.");
+    dict.start().catch(err=>{ stopLive(); if(err&&err.code==="not_granted"){ dict=null; micMsg("Trang chưa được cấp quyền micro. Bấm vào ô hỏi rồi dùng nút micro trên bàn phím nhé."); } else micMsg("Micro chưa bật được. Bấm lại thử nhé."); });
+    listening=true; btn.classList.add("live");
+  } else {
+    dict.stop().then(()=>{ stopLive(); sendHeard(); }).catch(()=>{ stopLive(); sendHeard(); });
+  }
+}
+function useBrowserMic(btn,input){
+  if(listening&&rec){ try{ rec.stop(); }catch(e){} return; }
+  if(!navigator.onLine && !/iPad|iPhone|Macintosh/.test(navigator.userAgent)){ micMsg("Máy đang mất mạng nên chưa nhận giọng nói được. Gõ câu hỏi hoặc bấm câu hỏi nhanh nhé."); return; }
+  rec=new SRec(); rec.lang="vi-VN"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+  input.value=""; let finalText="", heard=false;
+  rec.onstart=()=>{ listening=true; btn.classList.add("live"); micMsg("Đang nghe… các kĩ sư nhí nói to, rõ nhé!"); micTimer=setTimeout(()=>{ try{ rec.stop(); }catch(e){} },12000); };
+  rec.onresult=ev=>{ heard=true; let interim=""; for(let i=ev.resultIndex;i<ev.results.length;i++){ const t=ev.results[i][0].transcript; if(ev.results[i].isFinal) finalText+=t+" "; else interim+=t; } input.value=(finalText+interim).trim(); };
+  rec.onerror=ev=>{
+    const m={"not-allowed":"Máy chưa cho phép dùng micro. Bấm biểu tượng ổ khóa cạnh địa chỉ trang → Micro → Cho phép, rồi bấm lại.",
+      "service-not-allowed":"Trình duyệt này chưa hỗ trợ nhận giọng nói. Dùng Chrome hoặc Safari, hoặc bấm micro trên bàn phím.",
+      "audio-capture":"Không tìm thấy micro. Kiểm tra micro hoặc tai nghe rồi bấm lại.",
+      "network":"Nhận giọng nói cần mạng. Kiểm tra mạng, hoặc gõ câu hỏi nhé.",
+      "no-speech":"Ta chưa nghe thấy gì. Bấm micro rồi nói to, rõ nhé.",
+      "aborted":""}[ev.error];
+    stopLive(); micMsg(m===undefined?"Micro gặp lỗi. Bấm lại thử, hoặc gõ câu hỏi nhé.":m);
+    if((ev.error==="not-allowed"||ev.error==="service-not-allowed")&&dict) recOK=false;
+  };
+  rec.onend=()=>{ const was=listening; stopLive(); if(was&&input.value.trim()) sendHeard(); else if(was&&!heard&&!document.getElementById("micHint").textContent) micMsg("Ta chưa nghe rõ. Bấm micro rồi nói lại nhé."); };
+  try{ rec.start(); }catch(e){ stopLive(); micMsg("Micro chưa bật được. Bấm lại thử nhé."); }
+}
+document.getElementById("mic").addEventListener("click",()=>{
+  const btn=document.getElementById("mic"), input=document.getElementById("ask");
+  try{ speechSynthesis.cancel(); }catch(e){}
+  /* Trong Claude: ưu tiên micro của Claude. Trên web (Netlify): micro của trình duyệt. */
+  if(IN_CLAUDE&&dict) return useClaudeMic(btn,input);
+  if(recOK) return useBrowserMic(btn,input);
+  if(dict) return useClaudeMic(btn,input);
+  micMsg("Máy này chưa nhận giọng nói trong trang. Bấm vào ô hỏi, rồi bấm nút micro trên bàn phím để nói."); input.focus();
+});
+
+/* ================= GIÁO VIÊN, VIDEO ================= */
+function openModal(html,cls=""){ const m=document.getElementById("modal"); m.innerHTML=`<div class="frame ${cls}">${html}</div>`; m.hidden=false; hydrate(m); }
+function closeModal(){ const m=document.getElementById("modal"); m.hidden=true; m.innerHTML=""; duck(false); }
+document.getElementById("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
+function openTeacher(){
+  openModal(`<h2>Bảng giáo viên</h2>
+    <div class="statrow"><span>AI kiểm định ảnh</span><b>${sample&&aiImages?"Sẵn sàng":"Chưa sẵn sàng"}</b></div>
+    <div class="statrow"><span>Chatbot Siêu nhân</span><b>${sample?"Sẵn sàng":"Chỉ câu hỏi nhanh"}</b></div>
+    <div class="statrow"><span>Học sinh nói bằng micro</span><b>${(IN_CLAUDE&&dict)?"Có (micro của Claude)":recOK?"Có (micro trình duyệt)":dict?"Có":"Dùng micro bàn phím"}</b></div>
+    <div class="statrow"><span>Kết nối mạng</span><b>${navigator.onLine?"Có mạng":"Mất mạng: chatbot trả lời nhanh, thầy cô chấm"}</b></div>
+    <div class="statrow"><span>Dùng khi không có mạng</span><b id="offStat">${IN_CLAUDE?"Chỉ có trên bản web":"Đang kiểm tra…"}</b></div>
+    <div class="statrow"><span>Đọc to</span><b>${viVoice?"Giọng tiếng Việt của máy":tts?"Giọng Claude (tiếng Việt)":"Máy chưa có giọng tiếng Việt"}</b></div>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:800"><input type="checkbox" id="tmode" ${teacherMode?"checked":""}> Thầy cô chấm thay AI (dự phòng khi mất mạng)</label>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:800"><input type="checkbox" id="spk" ${speakOn?"checked":""}> Tự đọc to kết quả và câu trả lời</label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn white" data-act="demo">Nạp dữ liệu ví dụ</button><button class="btn" data-act="clear">Xóa toàn bộ dữ liệu</button><button class="btn navy" data-act="close-modal">Đóng</button></div>`);
+  document.getElementById("tmode").onchange=e=>{ teacherMode=e.target.checked; render(); };
+  document.getElementById("spk").onchange=e=>{ speakOn=e.target.checked; };
+  offlineStatus();
+}
+function openIntro(){
+  duck(true);
+  openModal(`<h2>Tín hiệu khẩn cấp</h2><video id="introV" controls playsinline autoplay src="intro/intro.mp4"></video>
+    <p class="muted" id="introMsg" hidden style="font-weight:700">Video mở đầu sẽ đặt ở đây (intro/intro.mp4).</p><button class="btn navy" data-act="close-modal">Đóng</button>`);
+  document.getElementById("introV").onerror=()=>{ document.getElementById("introV").hidden=true; document.getElementById("introMsg").hidden=false; };
+}
+
+
+/* ================= AI NGOÀI CLAUDE (bản web Netlify) ================= */
+const AI_URL="/api/ai";
+async function blobToB64(b){
+  let w,h,src;
+  try{ src=await createImageBitmap(b); w=src.width; h=src.height; }
+  catch(e){ src=await new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=no; im.src=URL.createObjectURL(b); }); w=src.naturalWidth; h=src.naturalHeight; }
+  const k=Math.min(1,1024/Math.max(w,h)), c=document.createElement("canvas"); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",0.82).split(",")[1];
+}
+function makeNetSample(){
+  return async(input,opts={})=>{
+    if(!navigator.onLine) throw {code:"offline"};
+    const images=opts.images?await Promise.all(opts.images.map(blobToB64)):[];
+    const messages=typeof input==="string"?[{role:"user",content:input}]:input;
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),45000);
+    let r;
+    try{ r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,images,tier:opts.modelTier||"default"}),signal:ctl.signal}); }
+    catch(e){ throw {code:"offline"}; } finally{ clearTimeout(t); }
+    if(r.status===429) throw {code:"rate_limited"};
+    if(!r.ok) throw {code:"server"};
+    const j=await r.json(); return {text:j.text||""};
+  };
+}
+async function offlineStatus(){
+  const el=document.getElementById("offStat"); if(!el||IN_CLAUDE) return;
+  try{
+    if(!("caches" in window)||!navigator.serviceWorker||!navigator.serviceWorker.controller){ el.textContent="Chưa sẵn sàng (mở trang 1 lần khi có mạng rồi tải lại)"; return; }
+    const keys=await (await caches.open("ksct-v1")).keys(), total=window.__PRECACHE_TOTAL||0;
+    el.textContent=total&&keys.length>=total?"Sẵn sàng (đã tải đủ)":`Đang tải ${keys.length}${total?"/"+total:""} tệp…`;
+  }catch(e){ el.textContent="Chưa sẵn sàng"; }
+}
+if(!IN_CLAUDE && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("sw.js").then(()=>fetch("precache.json").then(r=>r.json()).then(l=>{ window.__PRECACHE_TOTAL=l.length; })).catch(()=>{});
+}
+window.addEventListener("online",()=>render()); window.addEventListener("offline",()=>render());
+/* ================= KHỞI ĐỘNG ================= */
+document.querySelectorAll("#fab .slot, #chat header .slot").forEach(el=>{ el.innerHTML=`<span class="ph">${heroSVG}</span>`; });
+hydrate(document.getElementById("fab")); hydrate(document.getElementById("chat"));
+render();
+(async()=>{
+  try{
+    if(window.claude&&claude.use){
+      const [s,t,dc]=await Promise.all([claude.use("sample"),claude.use("tts"),claude.use("dictation")]);
+      sample=s; tts=t; dict=dc;
+      if(sample){ try{ const lim=sample.limits?await sample.limits():null; aiImages=!!(lim&&lim.images); }catch(e){ aiImages=false; } }
+    }
+  }catch(e){}
+  if(!sample && !IN_CLAUDE && /^https?:$/.test(location.protocol)){
+    try{ const r=await fetch(AI_URL,{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j&&j.ok){ sample=makeNetSample(); aiImages=!!j.images; } } }catch(e){}
+  }
+  if(state.view==="station") render();
+})();
+</script>
+</body>
+</html>
