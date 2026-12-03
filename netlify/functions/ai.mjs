@@ -17,11 +17,16 @@ async function gemini(messages, images){
   while (contents.length && contents[0].role !== "user") contents.shift();
   const last = contents[contents.length - 1];
   if (images.length) last.parts = [...images.map(d => ({ inline_data: { mime_type: "image/jpeg", data: d } })), ...last.parts];
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-    body: JSON.stringify({ contents, generationConfig: { temperature: 0.4, maxOutputTokens: 1024 } })
-  });
+  const key = (process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
+  const base = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+  const body = JSON.stringify({ contents, generationConfig: { temperature: 0.4, maxOutputTokens: 1024 } });
+  const tries = [
+    () => fetch(base, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body }),
+    () => fetch(base + "?key=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body }),
+    () => fetch(base, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key }, body })
+  ];
+  let r;
+  for (const t of tries) { r = await t(); if (r.status !== 400 && r.status !== 401 && r.status !== 403) break; }
   if (r.status === 429) return { status: 429 };
   const j = await r.json();
   if (!r.ok) return { status: 502, error: j?.error?.message || "Gemini error" };
@@ -47,7 +52,7 @@ async function claude(messages, images){
 
 export default async (req, context) => {
   const hasKey = !!(process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY);
-  if (req.method === "GET") return Response.json({ ok: hasKey, images: hasKey, provider: process.env.GEMINI_API_KEY ? "gemini" : (process.env.ANTHROPIC_API_KEY ? "claude" : "none") });
+  if (req.method === "GET") return Response.json({ ok: hasKey, images: hasKey, provider: process.env.GEMINI_API_KEY ? "gemini" : (process.env.ANTHROPIC_API_KEY ? "claude" : "none"), keyInfo: (() => { const k = (process.env.GEMINI_API_KEY || "").trim(); return k ? k.slice(0, 3) + "…(" + k.length + " ký tự)" : ""; })() });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   if (!hasKey) return Response.json({ error: "Chưa đặt khóa AI trên Netlify" }, { status: 500 });
   const ip = context?.ip || req.headers.get("x-nf-client-connection-ip") || "x";
