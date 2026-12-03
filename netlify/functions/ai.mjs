@@ -3,7 +3,7 @@
    - GEMINI_API_KEY  (khuyên dùng, lấy miễn phí ở aistudio.google.com)
    - hoặc ANTHROPIC_API_KEY (Claude, trả phí)
    Có thể đổi mô hình bằng GEMINI_MODEL / ANTHROPIC_MODEL. */
-const GEMINI_MODELS = (process.env.GEMINI_MODEL || "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3-flash,gemini-2.5-flash").split(",").map(s => s.trim()).filter(Boolean);
+const GEMINI_MODELS = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite,gemini-3.5-flash,gemini-3-flash").split(",").map(s => s.trim()).filter(Boolean);
 const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
 const hits = new Map(); /* giới hạn đơn giản: 30 lượt/phút mỗi máy */
 
@@ -24,10 +24,10 @@ async function gemini(messages, images){
     const base = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     r = await fetch(base, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body });
     if (r.status === 429) return { status: 429 };
-    j = await r.json();
+    j = await r.json().catch(() => ({}));
     if (r.ok) break;
     const msg = String(j?.error?.message || "");
-    if (!(r.status === 404 || /no longer available|not found|not supported/i.test(msg))) break;
+    if (!(r.status === 404 || r.status === 503 || r.status === 500 || /no longer available|not found|not supported|high demand|overloaded|unavailable/i.test(msg))) break;
   }
   if (!r.ok) return { status: 502, error: j?.error?.message || "Gemini error" };
   const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
